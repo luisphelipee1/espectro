@@ -181,14 +181,12 @@ p{margin:0}
 .psel{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;margin:8px 0 6px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--violet-soft);border:1px solid var(--violet)}
 .psel .eyebrow{grid-column:1}.psel b{grid-column:1;font-family:var(--f-display);font-size:1.35rem;color:var(--violet);line-height:1.2}
 .psel .chip{grid-column:2;grid-row:1/3;padding:8px}.psel .chip svg{width:16px;height:16px}
+.psel-in{appearance:none;-webkit-appearance:none;font-weight:700;background-image:linear-gradient(45deg,transparent 50%,var(--violet) 50%),linear-gradient(135deg,var(--violet) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 .bodywrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
 .bodysvg{width:100%;height:auto;display:block;max-height:62vh}
 .org{cursor:pointer}.org:focus{outline:none}.org:focus-visible text{text-decoration:underline}
 .olbl{font:700 11.5px var(--f-body,system-ui);fill:var(--muted)}.olbl.on{fill:var(--safranin)}
 .org:hover .olbl{fill:var(--ink)}
-.pchips{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
-.pchips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 11px;font-size:.82rem;font-weight:600;color:var(--ink)}
-.pchips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--surface)}
 .ptable{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.84rem}
 .ptable th{text-align:left;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--violet);padding:9px 10px;background:var(--surface2)}
 .ptable td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
@@ -1695,12 +1693,14 @@ const PEN=[
  {n:'Fluconazol',f:'Azol',vd:[0.6,0.8],pb:'~11',p:'21--212-2',x:{lcr:'~80% del plasma.',ori:'Único azol que se elimina activo por orina: candiduria.'}},
  {n:'Voriconazol',f:'Azol',vd:[4.6,4.6],pb:'~58',p:'221-0-2--',x:{lcr:'~50%: tratamiento de aspergilosis del SNC.',ori:'Menos de 2% activo en orina.',ojo:'Buena llegada al vítreo por vía oral.'}},
  {n:'Isavuconazol',f:'Azol',vd:[6,6],pb:'>99',p:'12--0----',x:{lcr:'Datos limitados; llega a tejido cerebral.'}},
- {n:'Equinocandinas',f:'Equinocandina',vd:[0.15,0.6],vdt:'Caspo ~0,15 · mica ~0,3 · anidula ~0,5',pb:'>97',p:'01--0-0--',x:{lcr:'No llegan al LCR.',ori:'No se eliminan activas por orina.',ojo:'No llegan al vítreo.'}},
+ {n:'Caspofungina',f:'Equinocandina',vdm:'Vd bajo por su alta unión a proteínas; se concentra en hígado, bazo y pulmón.',vd:[0.15,0.15],pb:'~97',p:'01--0-0--',x:{lcr:'No llega al LCR.',ori:'No se elimina activa por orina.',ojo:'No llega al vítreo.'}},
+ {n:'Micafungina',f:'Equinocandina',vdm:'Vd bajo por su alta unión a proteínas; se concentra en hígado, bazo y pulmón.',vd:[0.3,0.4],pb:'>99',p:'01--0-0--',x:{lcr:'No llega al LCR.',ori:'No se elimina activa por orina.',ojo:'No llega al vítreo.'}},
+ {n:'Anidulafungina',f:'Equinocandina',vdm:'Vd bajo por su alta unión a proteínas; se concentra en hígado, bazo y pulmón.',vd:[0.5,0.6],pb:'~99',p:'01--0-0--',x:{lcr:'No llega al LCR.',ori:'No se elimina activa por orina.',ojo:'No llega al vítreo.'}},
  {n:'Aciclovir',f:'Antiviral',vd:[0.6,0.8],pb:'9–33',p:'2---2-1--',x:{lcr:'~50% del plasma: encefalitis herpética.',ojo:'IV en necrosis retinal aguda.'}}
 ];
 const lvl=(d,k)=>{const c=d.p[PSITES.findIndex(s=>s.id===k)];return c==='-'?null:+c};
 const vdTxt=d=>d.vdt||(d.vd[0]===d.vd[1]?'≈'+String(d.vd[0]).replace('.',','):String(d.vd[0]).replace('.',',')+'–'+String(d.vd[1]).replace('.',','))+(d.vdt&&!d.vd?'':' L/kg');
-function vdMeaning(d){if(!d.vd)return '';const m=(d.vd[0]+d.vd[1])/2;
+function vdMeaning(d){if(d.vdm)return d.vdm;if(!d.vd)return '';const m=(d.vd[0]+d.vd[1])/2;
   return m<0.4?'Hidrofílico: se queda en el agua extracelular. En sepsis, edema o ascitis el Vd sube y se necesitan cargas más altas.':m<1?'Se reparte en el agua corporal total.':m<5?'Sale del plasma y se concentra en tejidos.':'Se acumula mucho en tejidos: niveles plasmáticos bajos, mala opción para bacteriemia.'}
 let pv={drug:'',site:'',q:''};
 const VDMIN=Math.log10(0.08),VDMAX=Math.log10(40),vx=v=>Math.max(0,Math.min(100,(Math.log10(v)-VDMIN)/(VDMAX-VDMIN)*100));
@@ -1739,18 +1739,14 @@ function renderPen(){
   <div class="stack"><div><h1>Llegada al sitio de infección</h1>${d?`<div class="psel"><span class="eyebrow">${esc(d.f)}</span><b>${esc(d.n)}</b><button class="chip" id="pclr" aria-label="Quitar antimicrobiano">${I.x}</button></div>`:''}<p class="muted">${d?'Los órganos se pintan según cuánto llega. Toca uno para ver el detalle.':'Elige un antimicrobiano abajo, o toca un órgano para ver qué fármacos llegan.'}</p></div>
   <div class="bodywrap">${bodySvg(d)}</div>
   <div class="row" style="gap:12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${[2,1,0].map(k=>`<span class="row" style="gap:5px">${dot(k)}${PLVL[k][0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div>
-  <section class="calc" style="gap:10px"><label for="pq" class="eyebrow">Antimicrobiano</label>
-  <input id="pq" class="search" type="search" placeholder="Buscar: vancomicina, azol, quinolona…" value="${esc(pv.q)}" autocomplete="off">
-  <div class="pchips" id="pchips"></div></section>
+  <section class="calc" style="gap:10px"><label for="psel" class="eyebrow">Antimicrobiano</label>
+  <select id="psel" class="search psel-in"><option value="">Elige un antimicrobiano…</option>${[...new Set(PEN.map(x=>x.f))].map(f=>`<optgroup label="${esc(f)}">${PEN.filter(x=>x.f===f).map(x=>`<option value="${esc(x.n)}" ${x.n===pv.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></section>
   <div id="ptab" class="stack"></div>
   <details class="drug" style="padding:0"><summary style="padding:14px 16px;font-weight:700;cursor:pointer">Comparar el Vd de todos los antimicrobianos</summary><div style="padding:0 16px 16px" class="stack">
   <p class="muted" style="font-size:.85rem">Referencias en un adulto: ~0,2 L/kg es el agua extracelular y ~0,6 L/kg el agua corporal total. Sobre 1 L/kg el fármaco se concentra en tejidos. Dosis de carga = Cp objetivo × Vd × peso. Escala logarítmica.</p>
   ${PEN.filter(x=>x.vd).slice().sort((a,b)=>(a.vd[0]+a.vd[1])-(b.vd[0]+b.vd[1])).map(x=>`<div><div class="row" style="justify-content:space-between;font-size:.85rem"><b>${esc(x.n)}</b><span class="mono muted">${vdTxt(x)}</span></div>${vdBar(x)}</div>`).join('')}</div></details>
   <p class="foot">Valores aproximados en adultos; cambian en pacientes críticos, obesos o quemados. "Parcial" incluye fármacos que llegan solo con inflamación o dosis altas. Verifica con la ficha técnica y el protocolo local.</p></div>`;
-  const chips=()=>{const q=norm(pv.q.trim());const ds=PEN.filter(x=>!q||norm(x.n+' '+x.f).includes(q));
-    document.getElementById('pchips').innerHTML=ds.map(x=>`<button data-pd="${esc(x.n)}" aria-pressed="${x.n===pv.drug}">${esc(x.n)}</button>`).join('')||'<span class="muted">Sin resultados</span>';
-    document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{pv.drug=pv.drug===b.dataset.pd?'':b.dataset.pd;renderPen();document.getElementById('ptab').scrollIntoView({behavior:'smooth',block:'start'})})};
-  const q=document.getElementById('pq');q.oninput=()=>{pv.q=q.value;chips()};chips();
+  const sel=document.getElementById('psel');sel.onchange=()=>{pv.drug=sel.value;renderPen();if(pv.drug)document.getElementById('ptab').scrollIntoView({behavior:'smooth',block:'start'})};
   $app.querySelectorAll('.org').forEach(g=>{const f=()=>{pv.site=pv.site===g.dataset.site?'':g.dataset.site;renderPen()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
   const clr=document.getElementById('pclr');if(clr)clr.onclick=()=>{pv.drug='';renderPen()};
   const T=document.getElementById('ptab');let h='';
