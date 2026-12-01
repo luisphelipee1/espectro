@@ -1659,39 +1659,41 @@ const PSITES=[
  {id:'bil',n:'Bilis',c:'Ceftriaxona, tigeciclina, rifampicina, doxiciclina y azitromicina se excretan en buena parte por bilis. Con la vía biliar obstruida casi ningún antimicrobiano llega a la bilis: la clave es drenar.',r:'Tokyo Guidelines 2018; Sanford Guide 2026'},
  {id:'ojo',n:'Ojo (vítreo)',c:'La barrera hematorretiniana deja pasar poco por vía sistémica. En endoftalmitis bacteriana el pilar es la vía intravítrea. Excepciones orales útiles: moxifloxacino, linezolid, fluconazol y voriconazol.',r:'Durand ML, Clin Microbiol Rev 2017'},
  {id:'int',n:'Intracelular',c:'Para Legionella, Chlamydia, Mycoplasma, Brucella, Salmonella o micobacterias se necesitan fármacos que entren a la célula: macrólidos, quinolonas, tetraciclinas y rifampicina. Betalactámicos y aminoglucósidos casi no entran.',r:'Carryn S et al., Infect Dis Clin North Am 2003'}
+,
+ {id:'piel',n:'Piel y partes blandas',c:'En tejido sano casi todos los antimicrobianos llegan bien al líquido intersticial. El problema es la isquemia (pie diabético, enfermedad arterial), la necrosis y los abscesos: ahí llega poco fármaco y la clave es drenar o desbridar. En fascitis necrotizante se agrega clindamicina o linezolid por su efecto antitoxina.',r:'Stevens DL et al., Clin Infect Dis 2014; Senneville É et al., IWGDF/IDSA 2023'}
 ];
 const PLVL=[['No llega','var(--bad)'],['Parcial','var(--gold)'],['Llega bien','var(--good)']];
 /* p: una cifra por sitio en el orden de PSITES (2 llega bien · 1 parcial o depende de dosis/inflamación · 0 no llega · - sin datos firmes) */
 const PEN=[
- {n:'Ampicilina',f:'Betalactámico',vd:[0.2,0.3],pb:'~20',p:'11102200',x:{lcr:'Con meninges inflamadas y dosis altas (2 g c/4 h): base para Listeria.'}},
- {n:'Cefazolina',f:'Betalactámico',vd:[0.12,0.2],pb:'~80',p:'01102100',x:{lcr:'No usar en infecciones del SNC.',hue:'Estándar en osteomielitis por SAMS pese a llegar ~10–20% del plasma.'}},
- {n:'Ceftriaxona',f:'Betalactámico',vd:[0.1,0.2],pb:'85–95',p:'11102200',x:{lcr:'Con inflamación ~5–10% del plasma; 2 g c/12 h logra concentraciones útiles.',bil:'Buena parte se elimina por bilis; puede formar barro biliar.'}},
- {n:'Cefepime',f:'Betalactámico',vd:[0.25,0.3],pb:'~20',p:'11102100',x:{lcr:'2 g c/8 h en meningitis nosocomial.'}},
- {n:'Ceftazidima',f:'Betalactámico',vd:[0.2,0.3],pb:'<10',p:'11102100',x:{lcr:'2 g c/8 h en meningitis por Pseudomonas.'}},
- {n:'Piperacilina-tazobactam',f:'Betalactámico',vd:[0.2,0.3],pb:'~30',p:'01102200',x:{lcr:'El tazobactam cruza mal: no se recomienda en meningitis.'}},
- {n:'Meropenem',f:'Carbapenémico',vd:[0.25,0.35],pb:'~2',p:'11102100',x:{lcr:'2 g c/8 h en meningitis.'}},
- {n:'Ertapenem',f:'Carbapenémico',vd:[0.1,0.15],pb:'85–95',p:'01102100',x:{lcr:'Sin respaldo en SNC: no usar.'}},
- {n:'Vancomicina',f:'Glicopéptido',vd:[0.4,1],pb:'30–55',p:'11102000',x:{lcr:'Mala (aumenta algo con inflamación); en ventriculitis puede requerir vía intraventricular.',pul:'ELF ~20–50% del plasma; en neumonía por SAMR, linezolid es la alternativa (ZEPHyR).',ojo:'Por vía sistémica no llega al vítreo: en endoftalmitis se da intravítrea.'}},
- {n:'Daptomicina',f:'Lipopéptido',vd:[0.1,0.13],pb:'~90',p:'00102000',x:{pul:'Se inactiva con el surfactante: no usar en neumonía (sí sirve en émbolos sépticos).',hue:'Útil en osteomielitis con dosis altas (≥8 mg/kg).'}},
- {n:'Linezolid',f:'Oxazolidinona',vd:[0.6,0.7],pb:'~30',p:'222-1-21',x:{lcr:'~70% del plasma.',pul:'ELF igual o mayor que el plasma.',ori:'~30% se elimina sin cambios; sirve en IU por VRE.',ojo:'Buena llegada al vítreo por vía oral.'}},
- {n:'Gentamicina y amikacina',f:'Aminoglucósido',vd:[0.2,0.3],pb:'<10',p:'00002000',x:{pul:'ELF ~30%: en neumonía solo en combinación o nebulizado.',ori:'Se concentran en orina y corteza renal.',int:'No entran a la célula y se inactivan con pH ácido y pus.'}},
- {n:'Ciprofloxacino',f:'Fluoroquinolona',vd:[2,3],pb:'20–40',p:'12222212',x:{lcr:'Moderada; levofloxacino y moxifloxacino llegan mejor.',pro:'De elección en prostatitis bacteriana crónica.'}},
- {n:'Levofloxacino',f:'Fluoroquinolona',vd:[1.1,1.5],pb:'25–40',p:'22222112',x:{pro:'De elección en prostatitis bacteriana crónica.'}},
- {n:'Moxifloxacino',f:'Fluoroquinolona',vd:[1.7,2.7],pb:'30–50',p:'22220212',x:{ori:'Solo ~20% se elimina por orina: no usar en IU.',ojo:'La quinolona oral que mejor llega al vítreo.'}},
- {n:'Azitromicina',f:'Macrólido',vd:[31,31],pb:'7–50',p:'02--0202',x:{pul:'Se concentra en macrófagos alveolares y ELF.',ori:'Muy poca eliminación urinaria activa.',int:'Concentración intracelular decenas a cientos de veces la plasmática.'}},
- {n:'Doxiciclina',f:'Tetraciclina',vd:[0.75,0.75],pb:'80–90',p:'121112-2',x:{lcr:'Alternativa en neuroborreliosis.',pro:'Opción en prostatitis por Chlamydia.'}},
- {n:'Tigeciclina',f:'Glicilciclina',vd:[7,9],pb:'70–90',p:'011-02-2',x:{pul:'Mayor mortalidad en neumonía nosocomial con dosis estándar.',ori:'Poca eliminación urinaria: no sirve en IU.',bil:'Se elimina principalmente por bilis.'}},
- {n:'Clindamicina',f:'Lincosamida',vd:[0.6,1.2],pb:'~90',p:'012-02-2',x:{lcr:'No sirve en meningitis.'}},
- {n:'Cotrimoxazol (TMP-SMX)',f:'Antifolato',vd:[0.2,1.8],vdt:'TMP 1,3–1,8 · SMX 0,2–0,3',pb:'TMP ~45 · SMX ~65',p:'22222112',x:{lcr:'Buena; alternativa para Listeria en alérgicos.',pro:'El trimetoprim, base débil, se concentra en la próstata.'}},
- {n:'Metronidazol',f:'Nitroimidazol',vd:[0.5,0.9],pb:'<20',p:'212-12--',x:{lcr:'Cercano al 100% del plasma: pilar en absceso cerebral.'}},
- {n:'Rifampicina',f:'Rifamicina',vd:[0.7,1],pb:'~80',p:'122-12-2',x:{lcr:'~20%: suficiente en TB meníngea; se estudian dosis más altas.',hue:'Activa en biofilm: clave en prótesis infectadas por estafilococo, siempre combinada.',ori:'Tiñe la orina de naranja.'}},
- {n:'Fosfomicina',f:'Fosfonato',vd:[0.3,0.3],pb:'<5',p:'11112---',x:{pro:'Opción oral en prostatitis por multirresistentes, con dosis repetidas.'}},
- {n:'Nitrofurantoína',f:'Nitrofurano',vd:null,vdt:'No aplica: casi no hay nivel plasmático',pb:'~60',p:'0000200-',x:{ori:'Solo llega a la vejiga: no usar en pielonefritis.',pro:'No llega a la próstata.'}},
- {n:'Fluconazol',f:'Azol',vd:[0.6,0.8],pb:'~11',p:'21--212-',x:{lcr:'~80% del plasma.',ori:'Único azol que se elimina activo por orina: candiduria.'}},
- {n:'Voriconazol',f:'Azol',vd:[4.6,4.6],pb:'~58',p:'221-0-2-',x:{lcr:'~50%: tratamiento de aspergilosis del SNC.',ori:'Menos de 2% activo en orina.',ojo:'Buena llegada al vítreo por vía oral.'}},
- {n:'Isavuconazol',f:'Azol',vd:[6,6],pb:'>99',p:'12--0---',x:{lcr:'Datos limitados; llega a tejido cerebral.'}},
- {n:'Equinocandinas',f:'Equinocandina',vd:[0.15,0.6],vdt:'Caspo ~0,15 · mica ~0,3 · anidula ~0,5',pb:'>97',p:'01--0-0-',x:{lcr:'No llegan al LCR.',ori:'No se eliminan activas por orina.',ojo:'No llegan al vítreo.'}},
- {n:'Aciclovir',f:'Antiviral',vd:[0.6,0.8],pb:'9–33',p:'2---2-1-',x:{lcr:'~50% del plasma: encefalitis herpética.',ojo:'IV en necrosis retinal aguda.'}}
+ {n:'Ampicilina',f:'Betalactámico',vd:[0.2,0.3],pb:'~20',p:'111022002',x:{lcr:'Con meninges inflamadas y dosis altas (2 g c/4 h): base para Listeria.'}},
+ {n:'Cefazolina',f:'Betalactámico',vd:[0.12,0.2],pb:'~80',p:'011021002',x:{piel:'Pilar en celulitis no purulenta.',lcr:'No usar en infecciones del SNC.',hue:'Estándar en osteomielitis por SAMS pese a llegar ~10–20% del plasma.'}},
+ {n:'Ceftriaxona',f:'Betalactámico',vd:[0.1,0.2],pb:'85–95',p:'111022002',x:{lcr:'Con inflamación ~5–10% del plasma; 2 g c/12 h logra concentraciones útiles.',bil:'Buena parte se elimina por bilis; puede formar barro biliar.'}},
+ {n:'Cefepime',f:'Betalactámico',vd:[0.25,0.3],pb:'~20',p:'111021002',x:{lcr:'2 g c/8 h en meningitis nosocomial.'}},
+ {n:'Ceftazidima',f:'Betalactámico',vd:[0.2,0.3],pb:'<10',p:'111021002',x:{lcr:'2 g c/8 h en meningitis por Pseudomonas.'}},
+ {n:'Piperacilina-tazobactam',f:'Betalactámico',vd:[0.2,0.3],pb:'~30',p:'011022002',x:{lcr:'El tazobactam cruza mal: no se recomienda en meningitis.'}},
+ {n:'Meropenem',f:'Carbapenémico',vd:[0.25,0.35],pb:'~2',p:'111021002',x:{lcr:'2 g c/8 h en meningitis.'}},
+ {n:'Ertapenem',f:'Carbapenémico',vd:[0.1,0.15],pb:'85–95',p:'011021002',x:{piel:'Opción en pie diabético moderado.',lcr:'Sin respaldo en SNC: no usar.'}},
+ {n:'Vancomicina',f:'Glicopéptido',vd:[0.4,1],pb:'30–55',p:'111020001',x:{piel:'Llegada moderada; baja más en tejido isquémico (pie diabético).',lcr:'Mala (aumenta algo con inflamación); en ventriculitis puede requerir vía intraventricular.',pul:'ELF ~20–50% del plasma; en neumonía por SAMR, linezolid es la alternativa (ZEPHyR).',ojo:'Por vía sistémica no llega al vítreo: en endoftalmitis se da intravítrea.'}},
+ {n:'Daptomicina',f:'Lipopéptido',vd:[0.1,0.13],pb:'~90',p:'001020002',x:{piel:'Aprobada en infección complicada de piel y partes blandas.',pul:'Se inactiva con el surfactante: no usar en neumonía (sí sirve en émbolos sépticos).',hue:'Útil en osteomielitis con dosis altas (≥8 mg/kg).'}},
+ {n:'Linezolid',f:'Oxazolidinona',vd:[0.6,0.7],pb:'~30',p:'222-1-212',x:{piel:'Buena llegada a tejido y además inhibe la producción de toxinas.',lcr:'~70% del plasma.',pul:'ELF igual o mayor que el plasma.',ori:'~30% se elimina sin cambios; sirve en IU por VRE.',ojo:'Buena llegada al vítreo por vía oral.'}},
+ {n:'Gentamicina y amikacina',f:'Aminoglucósido',vd:[0.2,0.3],pb:'<10',p:'000020001',x:{piel:'No se usan solos en piel y partes blandas.',pul:'ELF ~30%: en neumonía solo en combinación o nebulizado.',ori:'Se concentran en orina y corteza renal.',int:'No entran a la célula y se inactivan con pH ácido y pus.'}},
+ {n:'Ciprofloxacino',f:'Fluoroquinolona',vd:[2,3],pb:'20–40',p:'122222122',x:{lcr:'Moderada; levofloxacino y moxifloxacino llegan mejor.',pro:'De elección en prostatitis bacteriana crónica.'}},
+ {n:'Levofloxacino',f:'Fluoroquinolona',vd:[1.1,1.5],pb:'25–40',p:'222221122',x:{pro:'De elección en prostatitis bacteriana crónica.'}},
+ {n:'Moxifloxacino',f:'Fluoroquinolona',vd:[1.7,2.7],pb:'30–50',p:'222202122',x:{ori:'Solo ~20% se elimina por orina: no usar en IU.',ojo:'La quinolona oral que mejor llega al vítreo.'}},
+ {n:'Azitromicina',f:'Macrólido',vd:[31,31],pb:'7–50',p:'02--02021',x:{piel:'Poco usada en piel; no cubre SAMR.',pul:'Se concentra en macrófagos alveolares y ELF.',ori:'Muy poca eliminación urinaria activa.',int:'Concentración intracelular decenas a cientos de veces la plasmática.'}},
+ {n:'Doxiciclina',f:'Tetraciclina',vd:[0.75,0.75],pb:'80–90',p:'121112-22',x:{piel:'Opción oral para SAMR comunitario.',lcr:'Alternativa en neuroborreliosis.',pro:'Opción en prostatitis por Chlamydia.'}},
+ {n:'Tigeciclina',f:'Glicilciclina',vd:[7,9],pb:'70–90',p:'011-02-22',x:{pul:'Mayor mortalidad en neumonía nosocomial con dosis estándar.',ori:'Poca eliminación urinaria: no sirve en IU.',bil:'Se elimina principalmente por bilis.'}},
+ {n:'Clindamicina',f:'Lincosamida',vd:[0.6,1.2],pb:'~90',p:'012-02-22',x:{piel:'Además inhibe toxinas: se agrega en fascitis necrotizante.',lcr:'No sirve en meningitis.'}},
+ {n:'Cotrimoxazol (TMP-SMX)',f:'Antifolato',vd:[0.2,1.8],vdt:'TMP 1,3–1,8 · SMX 0,2–0,3',pb:'TMP ~45 · SMX ~65',p:'222221122',x:{piel:'Llega bien, pero cubre poco estreptococo: no sirve sola en celulitis no purulenta.',lcr:'Buena; alternativa para Listeria en alérgicos.',pro:'El trimetoprim, base débil, se concentra en la próstata.'}},
+ {n:'Metronidazol',f:'Nitroimidazol',vd:[0.5,0.9],pb:'<20',p:'212-12--2',x:{piel:'Cubre anaerobios en abscesos y pie diabético.',lcr:'Cercano al 100% del plasma: pilar en absceso cerebral.'}},
+ {n:'Rifampicina',f:'Rifamicina',vd:[0.7,1],pb:'~80',p:'122-12-22',x:{piel:'Llega bien, pero nunca se usa sola.',lcr:'~20%: suficiente en TB meníngea; se estudian dosis más altas.',hue:'Activa en biofilm: clave en prótesis infectadas por estafilococo, siempre combinada.',ori:'Tiñe la orina de naranja.'}},
+ {n:'Fosfomicina',f:'Fosfonato',vd:[0.3,0.3],pb:'<5',p:'11112---2',x:{pro:'Opción oral en prostatitis por multirresistentes, con dosis repetidas.'}},
+ {n:'Nitrofurantoína',f:'Nitrofurano',vd:null,vdt:'No aplica: casi no hay nivel plasmático',pb:'~60',p:'0000200-0',x:{piel:'Solo útil en vejiga.',ori:'Solo llega a la vejiga: no usar en pielonefritis.',pro:'No llega a la próstata.'}},
+ {n:'Fluconazol',f:'Azol',vd:[0.6,0.8],pb:'~11',p:'21--212-2',x:{lcr:'~80% del plasma.',ori:'Único azol que se elimina activo por orina: candiduria.'}},
+ {n:'Voriconazol',f:'Azol',vd:[4.6,4.6],pb:'~58',p:'221-0-2--',x:{lcr:'~50%: tratamiento de aspergilosis del SNC.',ori:'Menos de 2% activo en orina.',ojo:'Buena llegada al vítreo por vía oral.'}},
+ {n:'Isavuconazol',f:'Azol',vd:[6,6],pb:'>99',p:'12--0----',x:{lcr:'Datos limitados; llega a tejido cerebral.'}},
+ {n:'Equinocandinas',f:'Equinocandina',vd:[0.15,0.6],vdt:'Caspo ~0,15 · mica ~0,3 · anidula ~0,5',pb:'>97',p:'01--0-0--',x:{lcr:'No llegan al LCR.',ori:'No se eliminan activas por orina.',ojo:'No llegan al vítreo.'}},
+ {n:'Aciclovir',f:'Antiviral',vd:[0.6,0.8],pb:'9–33',p:'2---2-1--',x:{lcr:'~50% del plasma: encefalitis herpética.',ojo:'IV en necrosis retinal aguda.'}}
 ];
 const lvl=(d,k)=>{const c=d.p[PSITES.findIndex(s=>s.id===k)];return c==='-'?null:+c};
 const vdTxt=d=>d.vdt||(d.vd[0]===d.vd[1]?'≈'+String(d.vd[0]).replace('.',','):String(d.vd[0]).replace('.',',')+'–'+String(d.vd[1]).replace('.',','))+(d.vdt&&!d.vd?'':' L/kg');
@@ -1723,6 +1725,7 @@ function bodySvg(d){
   ${org('ori','<ellipse cx="134" cy="226" rx="7" ry="11" fill="F" stroke="S" stroke-width="W"/><ellipse cx="186" cy="226" rx="7" ry="11" fill="F" stroke="S" stroke-width="W"/><path d="M136 236 Q146 244 154 250 M184 236 Q174 244 166 250" stroke="S" stroke-width="1.2" fill="none"/><ellipse cx="160" cy="254" rx="13" ry="10" fill="F" stroke="S" stroke-width="W"/>',312,236,194,230,'end','Riñón y orina')}
   ${org('pro','<circle cx="160" cy="272" r="6" fill="F" stroke="S" stroke-width="W"/>',8,290,154,274,'start','Próstata')}
   ${org('hue','<ellipse cx="125" cy="346" rx="11" ry="9" fill="F" stroke="S" stroke-width="W"/><ellipse cx="195" cy="346" rx="11" ry="9" fill="F" stroke="S" stroke-width="W"/><path d="M123 300 L125 337 M197 300 L195 337 M125 355 L127 400 M195 355 L193 400" stroke="S" stroke-width="2.5" stroke-linecap="round" fill="none"/>',8,350,114,346,'start','Hueso')}
+  ${org('piel','<path d="M226 150 Q236 146 240 156 L248 214 Q246 224 236 222 Q230 220 230 212 Z" fill="F" stroke="S" stroke-width="W" stroke-dasharray="3 2"/>',312,140,242,165,'end','Piel')}
   ${org('int','<circle cx="272" cy="360" r="22" fill="F" stroke="S" stroke-width="W"/><circle cx="278" cy="355" r="8" fill="none" stroke="S" stroke-width="1.5"/><circle cx="264" cy="368" r="2.5" fill="S"/><circle cx="268" cy="372" r="1.8" fill="S"/>',312,326,262,340,'end','Intracelular')}
   </svg>`;
 }
