@@ -276,6 +276,7 @@ const I={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
  swipe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="16" rx="2" transform="rotate(8 12 11)"/><path d="M3 21h4M17 21h4"/></svg>',
+ body:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M8 8h8l-1 6h-6z"/><path d="M9 14l-1 7M15 14l1 7M8 8l-3 6M16 8l3 6"/><circle cx="12" cy="11" r="1" fill="currentColor"/></svg>',
  case:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v2a4 4 0 0 0 8 0v-2"/><circle cx="20" cy="13" r="2"/></svg>',
  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v5l5 9a2 2 0 0 1-1.8 3H6.8A2 2 0 0 1 5 17l5-9z"/><path d="M8 14h8"/></svg>',
  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.4-4 2.5-5 .2 1.8 1 3 2 3.4C11 9 11 5.5 12 2z"/></svg>',
@@ -1290,7 +1291,7 @@ function showModal(ic,eyebrow,title,desc){
   document.getElementById('mclose').onclick=()=>{m.hidden=true;if(view==='home')render()};
 }
 let view='home';
-const TABS=[['home','Inicio','home'],['quiz','Quiz','quiz'],['swipe','Desliza','swipe'],['cases','Casos','case'],['fichas','Fichas','book']];
+const TABS=[['home','Inicio','home'],['quiz','Quiz','quiz'],['swipe','Desliza','swipe'],['pen','Llegada','body'],['fichas','Fichas','book']];
 function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" data-go="${k}" ${view===k||(view==='case'&&k==='cases')?'aria-current="page"':''}>${I[ic]}<span>${l}</span></button>`).join('');
 }
@@ -1325,7 +1326,7 @@ function renderHome(){
       <button class="mode" data-go="fichas"><span class="ic">${I.book}</span><h3>Fichas</h3><p>Dosis, espectro, PK/PD</p></button>
       <button class="mode alt" data-go="match"><span class="ic">${I.bolt}</span><h3>Contrarreloj</h3><p>Bichos vs drogas · récord ${st.bestMatch||0}</p></button>
       <button class="mode" data-go="calc"><span class="ic">${I.pill}</span><h3>Calculadoras</h3><p>ClCr, AUC vanco, aminoglucósidos</p></button>
-      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>Llegada al sitio de infección</h3><p>Consulta a qué sitios llega cada antimicrobiano y su volumen de distribución</p></button>
+      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.body}</span><h3>Llegada al sitio de infección</h3><p>Consulta a qué sitios llega cada antimicrobiano y su volumen de distribución</p></button>
     </div>
     <section class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Rondas por área</h2><span class="muted mono">${(st.topicDone||[]).length}/${Object.keys(TOPICS).length}</span></div>
       ${AREAS.map(a=>{const ks=a.k.filter(k=>TOPICS[k]);const done=ks.filter(k=>(st.topicDone||[]).includes(k)).length;const pct=Math.round(done/ks.length*100);
