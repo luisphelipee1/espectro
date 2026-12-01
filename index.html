@@ -1323,7 +1323,7 @@ function renderHome(){
       <button class="mode" data-go="fichas"><span class="ic">${I.book}</span><h3>Fichas</h3><p>Dosis, espectro, PK/PD</p></button>
       <button class="mode alt" data-go="match"><span class="ic">${I.bolt}</span><h3>Contrarreloj</h3><p>Bichos vs drogas · récord ${st.bestMatch||0}</p></button>
       <button class="mode" data-go="calc"><span class="ic">${I.pill}</span><h3>Calculadoras</h3><p>ClCr, AUC vanco, aminoglucósidos</p></button>
-      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>Mapa de penetración</h3><p>Consulta dónde llega cada antimicrobiano y su volumen de distribución</p></button>
+      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>Llegada al sitio de infección</h3><p>Consulta a qué sitios llega cada antimicrobiano y su volumen de distribución</p></button>
     </div>
     <section class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Rondas por área</h2><span class="muted mono">${(st.topicDone||[]).length}/${Object.keys(TOPICS).length}</span></div>
       ${AREAS.map(a=>{const ks=a.k.filter(k=>TOPICS[k]);const done=ks.filter(k=>(st.topicDone||[]).includes(k)).length;const pct=Math.round(done/ks.length*100);
@@ -1649,7 +1649,7 @@ function renderCalc(){
     calc();
   }
 }
-/* ================= RENDER ================= *//* ================= MAPA DE PENETRACIÓN · CONSULTOR ================= */
+/* ================= RENDER ================= *//* ================= LLEGADA AL SITIO DE INFECCIÓN · CONSULTOR ================= */
 const PSITES=[
  {id:'lcr',n:'SNC y LCR',c:'Los fármacos hidrofílicos, grandes o muy unidos a proteínas cruzan mal la barrera hematoencefálica. La inflamación la abre, pero se cierra a medida que el paciente mejora: por eso se usan dosis meníngeas altas desde el primer día.',r:'Nau R et al., Clin Microbiol Rev 2010'},
  {id:'pul',n:'Pulmón (ELF)',c:'En neumonía importa la concentración en el líquido de revestimiento epitelial (ELF), no la del tejido completo. Daptomicina se inactiva con el surfactante. Aminoglucósidos y vancomicina llegan poco.',r:'Rodvold KA et al., Clin Pharmacokinet 2011'},
@@ -1730,7 +1730,7 @@ function renderPen(){
   const d=PEN.find(x=>x.n===pv.drug)||null,s=PSITES.find(x=>x.id===pv.site)||null;
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Consultor</span></div>
-  <div class="stack"><div><h1>Mapa de penetración</h1><p class="muted">${d?'Los órganos se pintan según cuánto llega '+esc(d.n)+'. Toca uno para ver el detalle.':'Elige un antimicrobiano abajo, o toca un órgano para ver qué fármacos llegan.'}</p></div>
+  <div class="stack"><div><h1>Llegada al sitio de infección</h1><p class="muted">${d?'Los órganos se pintan según cuánto llega '+esc(d.n)+'. Toca uno para ver el detalle.':'Elige un antimicrobiano abajo, o toca un órgano para ver qué fármacos llegan.'}</p></div>
   <div class="bodywrap">${bodySvg(d)}</div>
   <div class="row" style="gap:12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${[2,1,0].map(k=>`<span class="row" style="gap:5px">${dot(k)}${PLVL[k][0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div>
   <section class="calc" style="gap:10px"><label for="pq" class="eyebrow">Antimicrobiano</label>
