@@ -178,6 +178,13 @@ p{margin:0}
 .topic.locked{opacity:.55;cursor:not-allowed;border-style:dashed}
 .topic.done{border-color:var(--good)}
 .topic.done span{color:var(--good)}
+.pdot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-size:.65rem;font-weight:800;margin-top:2px}
+.vdbar{position:relative;height:10px;border-radius:99px;background:var(--surface2);margin:6px 0 4px}
+.vdbar i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--safranin))}
+.vdbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.vdaxis{position:relative;height:16px;font:600 .68rem var(--f-mono);color:var(--muted)}
+.vdaxis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.vdaxis span:last-child{transform:translateX(-100%)}
 .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .seg button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-size:.85rem;font-weight:700;color:var(--muted)}
 .seg button[aria-selected="true"]{background:var(--violet);border-color:var(--violet);color:var(--surface)}
@@ -1303,6 +1310,7 @@ function renderHome(){
       <button class="mode" data-go="fichas"><span class="ic">${I.book}</span><h3>Fichas</h3><p>Dosis, espectro, PK/PD</p></button>
       <button class="mode alt" data-go="match"><span class="ic">${I.bolt}</span><h3>Contrarreloj</h3><p>Bichos vs drogas · récord ${st.bestMatch||0}</p></button>
       <button class="mode" data-go="calc"><span class="ic">${I.pill}</span><h3>Calculadoras</h3><p>ClCr, AUC vanco, aminoglucósidos</p></button>
+      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>¿Llega?</h3><p>Penetración por sitio de infección y volumen de distribución</p></button>
     </div>
     <section class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Rondas por área</h2><span class="muted mono">${(st.topicDone||[]).length}/${Object.keys(TOPICS).length}</span></div>
       ${AREAS.map(a=>{const ks=a.k.filter(k=>TOPICS[k]);const done=ks.filter(k=>(st.topicDone||[]).includes(k)).length;const pct=Math.round(done/ks.length*100);
@@ -1628,7 +1636,107 @@ function renderCalc(){
     calc();
   }
 }
-/* ================= RENDER ================= */
+/* ================= RENDER ================= *//* ================= ¿LLEGA? · PENETRACIÓN Y Vd ================= */
+const PSITES=[
+ {id:'lcr',n:'SNC y LCR',c:'Los fármacos hidrofílicos, grandes o muy unidos a proteínas cruzan mal la barrera hematoencefálica. La inflamación la abre, pero se cierra a medida que el paciente mejora: por eso se usan dosis meníngeas altas desde el primer día.',r:'Nau R et al., Clin Microbiol Rev 2010'},
+ {id:'pul',n:'Pulmón (ELF)',c:'En neumonía importa la concentración en el líquido de revestimiento epitelial (ELF), no la del tejido completo. Daptomicina se inactiva con el surfactante. Aminoglucósidos y vancomicina llegan poco.',r:'Rodvold KA et al., Clin Pharmacokinet 2011'},
+ {id:'hue',n:'Hueso y articulación',c:'Los lipofílicos (quinolonas, rifampicina, clindamicina, linezolid, TMP-SMX) llegan bien al hueso. Los betalactámicos alcanzan ~10–20% del plasma y funcionan con dosis altas. Esta penetración respalda el paso a vía oral (OVIVA).',r:'Thabit AK et al., Int J Infect Dis 2019'},
+ {id:'pro',n:'Próstata',c:'La próstata no inflamada tiene pH ácido y un epitelio lipídico: pasan fármacos lipofílicos, poco unidos a proteínas y con carácter básico o zwitteriónico (quinolonas, trimetoprim). En la prostatitis aguda la inflamación deja pasar casi todo; el problema es la crónica.',r:'Charalabopoulos K et al., Chemotherapy 2003'},
+ {id:'ori',n:'Orina',c:'Lo que importa es cuánto fármaco activo elimina el riñón. Moxifloxacino, tigeciclina, azitromicina, equinocandinas y voriconazol casi no aparecen activos en orina: no sirven para infección urinaria.',r:'Fichas técnicas; Sanford Guide 2026'},
+ {id:'bil',n:'Bilis',c:'Ceftriaxona, tigeciclina, rifampicina, doxiciclina y azitromicina se excretan en buena parte por bilis. Con la vía biliar obstruida casi ningún antimicrobiano llega a la bilis: la clave es drenar.',r:'Tokyo Guidelines 2018; Sanford Guide 2026'},
+ {id:'ojo',n:'Ojo (vítreo)',c:'La barrera hematorretiniana deja pasar poco por vía sistémica. En endoftalmitis bacteriana el pilar es la vía intravítrea. Excepciones orales útiles: moxifloxacino, linezolid, fluconazol y voriconazol.',r:'Durand ML, Clin Microbiol Rev 2017'},
+ {id:'int',n:'Intracelular',c:'Para Legionella, Chlamydia, Mycoplasma, Brucella, Salmonella o micobacterias se necesitan fármacos que entren a la célula: macrólidos, quinolonas, tetraciclinas y rifampicina. Betalactámicos y aminoglucósidos casi no entran.',r:'Carryn S et al., Infect Dis Clin North Am 2003'}
+];
+const PLVL=[['No llega','var(--bad)'],['Parcial','var(--gold)'],['Llega bien','var(--good)']];
+/* p: una cifra por sitio en el orden de PSITES (2 llega bien · 1 parcial o depende de dosis/inflamación · 0 no llega · - sin datos firmes) */
+const PEN=[
+ {n:'Ampicilina',f:'Betalactámico',vd:[0.2,0.3],pb:'~20',p:'11102200',x:{lcr:'Con meninges inflamadas y dosis altas (2 g c/4 h): base para Listeria.'}},
+ {n:'Cefazolina',f:'Betalactámico',vd:[0.12,0.2],pb:'~80',p:'01102100',x:{lcr:'No usar en infecciones del SNC.',hue:'Estándar en osteomielitis por SAMS pese a llegar ~10–20% del plasma.'}},
+ {n:'Ceftriaxona',f:'Betalactámico',vd:[0.1,0.2],pb:'85–95',p:'11102200',x:{lcr:'Con inflamación ~5–10% del plasma; 2 g c/12 h logra concentraciones útiles.',bil:'Buena parte se elimina por bilis; puede formar barro biliar.'}},
+ {n:'Cefepime',f:'Betalactámico',vd:[0.25,0.3],pb:'~20',p:'11102100',x:{lcr:'2 g c/8 h en meningitis nosocomial.'}},
+ {n:'Ceftazidima',f:'Betalactámico',vd:[0.2,0.3],pb:'<10',p:'11102100',x:{lcr:'2 g c/8 h en meningitis por Pseudomonas.'}},
+ {n:'Piperacilina-tazobactam',f:'Betalactámico',vd:[0.2,0.3],pb:'~30',p:'01102200',x:{lcr:'El tazobactam cruza mal: no se recomienda en meningitis.'}},
+ {n:'Meropenem',f:'Carbapenémico',vd:[0.25,0.35],pb:'~2',p:'11102100',x:{lcr:'2 g c/8 h en meningitis.'}},
+ {n:'Ertapenem',f:'Carbapenémico',vd:[0.1,0.15],pb:'85–95',p:'01102100',x:{lcr:'Sin respaldo en SNC: no usar.'}},
+ {n:'Vancomicina',f:'Glicopéptido',vd:[0.4,1],pb:'30–55',p:'11102000',x:{lcr:'Mala (aumenta algo con inflamación); en ventriculitis puede requerir vía intraventricular.',pul:'ELF ~20–50% del plasma; en neumonía por SAMR, linezolid es la alternativa (ZEPHyR).',ojo:'Por vía sistémica no llega al vítreo: en endoftalmitis se da intravítrea.'}},
+ {n:'Daptomicina',f:'Lipopéptido',vd:[0.1,0.13],pb:'~90',p:'00102000',x:{pul:'Se inactiva con el surfactante: no usar en neumonía (sí sirve en émbolos sépticos).',hue:'Útil en osteomielitis con dosis altas (≥8 mg/kg).'}},
+ {n:'Linezolid',f:'Oxazolidinona',vd:[0.6,0.7],pb:'~30',p:'222-1-21',x:{lcr:'~70% del plasma.',pul:'ELF igual o mayor que el plasma.',ori:'~30% se elimina sin cambios; sirve en IU por VRE.',ojo:'Buena llegada al vítreo por vía oral.'}},
+ {n:'Gentamicina y amikacina',f:'Aminoglucósido',vd:[0.2,0.3],pb:'<10',p:'00002000',x:{pul:'ELF ~30%: en neumonía solo en combinación o nebulizado.',ori:'Se concentran en orina y corteza renal.',int:'No entran a la célula y se inactivan con pH ácido y pus.'}},
+ {n:'Ciprofloxacino',f:'Fluoroquinolona',vd:[2,3],pb:'20–40',p:'12222212',x:{lcr:'Moderada; levofloxacino y moxifloxacino llegan mejor.',pro:'De elección en prostatitis bacteriana crónica.'}},
+ {n:'Levofloxacino',f:'Fluoroquinolona',vd:[1.1,1.5],pb:'25–40',p:'22222112',x:{pro:'De elección en prostatitis bacteriana crónica.'}},
+ {n:'Moxifloxacino',f:'Fluoroquinolona',vd:[1.7,2.7],pb:'30–50',p:'22220212',x:{ori:'Solo ~20% se elimina por orina: no usar en IU.',ojo:'La quinolona oral que mejor llega al vítreo.'}},
+ {n:'Azitromicina',f:'Macrólido',vd:[31,31],pb:'7–50',p:'02--0202',x:{pul:'Se concentra en macrófagos alveolares y ELF.',ori:'Muy poca eliminación urinaria activa.',int:'Concentración intracelular decenas a cientos de veces la plasmática.'}},
+ {n:'Doxiciclina',f:'Tetraciclina',vd:[0.75,0.75],pb:'80–90',p:'121112-2',x:{lcr:'Alternativa en neuroborreliosis.',pro:'Opción en prostatitis por Chlamydia.'}},
+ {n:'Tigeciclina',f:'Glicilciclina',vd:[7,9],pb:'70–90',p:'011-02-2',x:{pul:'Mayor mortalidad en neumonía nosocomial con dosis estándar.',ori:'Poca eliminación urinaria: no sirve en IU.',bil:'Se elimina principalmente por bilis.'}},
+ {n:'Clindamicina',f:'Lincosamida',vd:[0.6,1.2],pb:'~90',p:'012-02-2',x:{lcr:'No sirve en meningitis.'}},
+ {n:'Cotrimoxazol (TMP-SMX)',f:'Antifolato',vd:[0.2,1.8],vdt:'TMP 1,3–1,8 · SMX 0,2–0,3',pb:'TMP ~45 · SMX ~65',p:'22222112',x:{lcr:'Buena; alternativa para Listeria en alérgicos.',pro:'El trimetoprim, base débil, se concentra en la próstata.'}},
+ {n:'Metronidazol',f:'Nitroimidazol',vd:[0.5,0.9],pb:'<20',p:'212-12--',x:{lcr:'Cercano al 100% del plasma: pilar en absceso cerebral.'}},
+ {n:'Rifampicina',f:'Rifamicina',vd:[0.7,1],pb:'~80',p:'122-12-2',x:{lcr:'~20%: suficiente en TB meníngea; se estudian dosis más altas.',hue:'Activa en biofilm: clave en prótesis infectadas por estafilococo, siempre combinada.',ori:'Tiñe la orina de naranja.'}},
+ {n:'Fosfomicina',f:'Fosfonato',vd:[0.3,0.3],pb:'<5',p:'11112---',x:{pro:'Opción oral en prostatitis por multirresistentes, con dosis repetidas.'}},
+ {n:'Nitrofurantoína',f:'Nitrofurano',vd:null,vdt:'No aplica: casi no hay nivel plasmático',pb:'~60',p:'0000200-',x:{ori:'Solo llega a la vejiga: no usar en pielonefritis.',pro:'No llega a la próstata.'}},
+ {n:'Fluconazol',f:'Azol',vd:[0.6,0.8],pb:'~11',p:'21--212-',x:{lcr:'~80% del plasma.',ori:'Único azol que se elimina activo por orina: candiduria.'}},
+ {n:'Voriconazol',f:'Azol',vd:[4.6,4.6],pb:'~58',p:'221-0-2-',x:{lcr:'~50%: tratamiento de aspergilosis del SNC.',ori:'Menos de 2% activo en orina.',ojo:'Buena llegada al vítreo por vía oral.'}},
+ {n:'Isavuconazol',f:'Azol',vd:[6,6],pb:'>99',p:'12--0---',x:{lcr:'Datos limitados; llega a tejido cerebral.'}},
+ {n:'Equinocandinas',f:'Equinocandina',vd:[0.15,0.6],vdt:'Caspo ~0,15 · mica ~0,3 · anidula ~0,5',pb:'>97',p:'01--0-0-',x:{lcr:'No llegan al LCR.',ori:'No se eliminan activas por orina.',ojo:'No llegan al vítreo.'}},
+ {n:'Aciclovir',f:'Antiviral',vd:[0.6,0.8],pb:'9–33',p:'2---2-1-',x:{lcr:'~50% del plasma: encefalitis herpética.',ojo:'IV en necrosis retinal aguda.'}}
+];
+const lvl=(d,k)=>{const c=d.p[PSITES.findIndex(s=>s.id===k)];return c==='-'?null:+c};
+const vdTxt=d=>d.vdt||(d.vd[0]===d.vd[1]?'≈'+String(d.vd[0]).replace('.',','):String(d.vd[0]).replace('.',',')+'–'+String(d.vd[1]).replace('.',','))+(d.vdt&&!d.vd?'':' L/kg');
+function vdMeaning(d){if(!d.vd)return '';const m=(d.vd[0]+d.vd[1])/2;
+  return m<0.4?'Hidrofílico: se queda en el agua extracelular. En sepsis, edema o ascitis el Vd sube y se necesitan cargas más altas.':m<1?'Se reparte en el agua corporal total.':m<5?'Sale del plasma y se concentra en tejidos.':'Se acumula mucho en tejidos: niveles plasmáticos bajos, mala opción para bacteriemia.'}
+let pv={tab:'sitio',site:'lcr',q:'',g:null};
+const VDMIN=Math.log10(0.08),VDMAX=Math.log10(40),vx=v=>Math.max(0,Math.min(100,(Math.log10(v)-VDMIN)/(VDMAX-VDMIN)*100));
+function vdBar(d){if(!d.vd)return `<div class="vdbar"><i style="left:0;width:0"></i></div>`;const a=vx(d.vd[0]),b=vx(d.vd[1]);return `<div class="vdbar">${[0.2,0.6].map(r=>`<em style="left:${vx(r)}%"></em>`).join('')}<i style="left:${a}%;width:${Math.max(b-a,2.4)}%"></i></div>`}
+function dot(l){return l===null?`<span class="pdot" style="background:var(--surface2);color:var(--muted)">?</span>`:`<span class="pdot" style="background:${PLVL[l][1]}"></span>`}
+function renderPen(){
+  const tabs=[['sitio','Por sitio'],['farm','Por fármaco'],['vd','Vd'],['juego','Juego']];
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Penetración y Vd</span></div>
+  <div class="stack"><div><h1>¿Llega?</h1><p class="muted">Cómo llegan los antimicrobianos a cada sitio de infección y cuánto se distribuyen.</p></div>
+  <div class="seg" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-pt="${k}" aria-selected="${pv.tab===k}">${l}</button>`).join('')}</div>
+  <div id="pbody" class="stack"></div>
+  <p class="foot">Valores aproximados en adultos; cambian en pacientes críticos, obesos o quemados. "Parcial" incluye fármacos que llegan solo con inflamación o dosis altas. Verifica con la ficha técnica y el protocolo local.</p></div>`;
+  $app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pv.tab=b.dataset.pt;if(pv.tab!=='juego')pv.g=null;renderPen()});
+  const B=document.getElementById('pbody');
+  if(pv.tab==='sitio'){
+    const s=PSITES.find(x=>x.id===pv.site);
+    const grp=[2,1,0].map(l=>[l,PEN.filter(d=>lvl(d,s.id)===l)]);
+    B.innerHTML=`<div class="seg">${PSITES.map(x=>`<button data-ps="${x.id}" aria-selected="${x.id===s.id}">${esc(x.n)}</button>`).join('')}</div>
+    <div class="explain"><h3>${esc(s.n)}</h3><p>${esc(s.c)}</p><p class="ref">${esc(s.r)}</p></div>
+    ${grp.map(([l,ds])=>ds.length?`<section class="stack" style="gap:8px"><h3 class="row" style="gap:8px">${dot(l)}${PLVL[l][0]} <span class="muted mono" style="font-size:.85rem">${ds.length}</span></h3>${ds.map(d=>`<div class="chart"><b>${esc(d.n)}</b> <small class="muted">${esc(d.f)} · Vd ${vdTxt(d)}</small>${d.x[s.id]?`<p style="margin-top:4px;font-size:.88rem">${esc(d.x[s.id])}</p>`:''}</div>`).join('')}</section>`:'').join('')}`;
+    B.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{pv.site=b.dataset.ps;renderPen()});
+  }else if(pv.tab==='farm'){
+    B.innerHTML=`<input id="pq" class="search" type="search" placeholder="Buscar fármaco o familia" value="${esc(pv.q)}" autocomplete="off"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:.8rem">${PLVL.slice().reverse().map((x,i)=>`<span class="row" style="gap:5px">${dot(2-i)}${x[0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div><div id="plist" class="stack"></div>`;
+    const list=()=>{const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),q=norm(pv.q.trim());
+      document.getElementById('plist').innerHTML=PEN.filter(d=>!q||norm(d.n+' '+d.f).includes(q)).map(d=>`<div class="drug"><button aria-expanded="false"><span><b style="font-family:var(--f-display);font-size:1.05rem">${esc(d.n)}</b><small>${esc(d.f)} · Vd ${vdTxt(d)}</small></span>${I.chev}</button><dl hidden>
+      <div><dt>Volumen de distribución</dt><dd><b class="mono">${vdTxt(d)}</b> · unión a proteínas ${esc(d.pb)}%</dd>${vdBar(d)}<dd class="muted" style="font-size:.85rem">${vdMeaning(d)}</dd></div>
+      <div><dt>Llegada por sitio</dt>${PSITES.map(s=>{const l=lvl(d,s.id);return `<dd class="row" style="align-items:flex-start;gap:8px;margin-top:6px">${dot(l)}<span><b>${esc(s.n)}</b> · ${l===null?'sin datos firmes':PLVL[l][0].toLowerCase()}${d.x[s.id]?`<br><small class="muted">${esc(d.x[s.id])}</small>`:''}</span></dd>`}).join('')}</div></dl></div>`).join('')||'<p class="muted">Sin resultados.</p>';
+      document.querySelectorAll('#plist .drug > button').forEach(b=>b.onclick=()=>{const dd=b.parentElement,dl=dd.querySelector('dl'),open=dl.hidden;dl.hidden=!open;dd.classList.toggle('open',open);b.setAttribute('aria-expanded',open)})};
+    const i=document.getElementById('pq');i.oninput=()=>{pv.q=i.value;list()};list();
+  }else if(pv.tab==='vd'){
+    const ds=PEN.filter(d=>d.vd).slice().sort((a,b)=>(a.vd[0]+a.vd[1])-(b.vd[0]+b.vd[1]));
+    B.innerHTML=`<div class="explain"><h3>Qué te dice el Vd</h3><p>Es el volumen "aparente" en que tendría que diluirse el fármaco para explicar su nivel en plasma. Referencias en un adulto: ~0,2 L/kg es el agua extracelular y ~0,6 L/kg el agua corporal total. Sobre 1 L/kg, el fármaco se concentra en tejidos.</p><p style="margin-top:6px">Para qué sirve: la dosis de carga depende del Vd (Carga = Cp objetivo × Vd × peso). Un Vd alto significa poco fármaco en sangre; un Vd bajo e hidrofílico sube en sepsis y edema.</p></div>
+    <div class="calc" style="gap:10px"><div class="vdaxis"><span style="left:${vx(0.1)}%">0,1</span><span style="left:${vx(0.2)}%">0,2</span><span style="left:${vx(0.6)}%">0,6</span><span style="left:${vx(2)}%">2</span><span style="left:${vx(10)}%">10</span><span style="left:${vx(30)}%">30 L/kg</span></div>
+    ${ds.map(d=>`<div><div class="row" style="justify-content:space-between;font-size:.85rem"><b>${esc(d.n)}</b><span class="mono muted">${vdTxt(d)}</span></div>${vdBar(d)}</div>`).join('')}
+    <p class="muted" style="font-size:.8rem">Escala logarítmica. Líneas verticales: agua extracelular (0,2) y agua corporal total (0,6).</p></div>`;
+  }else{
+    if(!pv.g){const pool=[];PEN.forEach(d=>PSITES.forEach(s=>{const l=lvl(d,s.id);if(l!==null)pool.push([d,s,l])}));pv.g={list:shuffle(pool).slice(0,10),i:0,score:0,ans:null}}
+    const g=pv.g;
+    if(g.i>=g.list.length){B.innerHTML=`<div class="stack" style="text-align:center;align-items:center"><span class="eyebrow">Ronda terminada</span><h1 class="mono">${g.score}/${g.list.length}</h1><p class="muted">Cada acierto suma 5 XP.</p><button class="btn" id="pgn">Otra ronda</button></div>`;document.getElementById('pgn').onclick=()=>{pv.g=null;renderPen()};return}
+    const [d,s,l]=g.list[g.i];
+    B.innerHTML=`<div class="row" style="gap:10px"><div class="progress" style="flex:1"><span style="width:${g.i/g.list.length*100}%"></span></div><span class="mono muted">${g.i+1}/${g.list.length}</span></div>
+    <div class="chart" style="text-align:center;padding:22px 16px"><span class="eyebrow">¿Llega?</span><h2 style="margin-top:6px">${esc(d.n)}</h2><p class="muted" style="margin:4px 0">a</p><h2>${esc(s.n)}</h2></div>
+    <div class="opts">${[2,1,0].map(k=>`<button class="opt" data-pl="${k}"><span class="row" style="gap:10px">${dot(k)}${PLVL[k][0]}</span></button>`).join('')}</div><div id="pfb"></div>`;
+    B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{
+      if(g.ans!==null)return;const k=+b.dataset.pl,ok=k===l;g.ans=k;
+      B.querySelectorAll('[data-pl]').forEach(o=>{o.disabled=true;const kk=+o.dataset.pl;if(kk===l)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
+      record(ok,null);if(ok){g.score++;addXp(5)}
+      document.getElementById('pfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Era: '+PLVL[l][0].toLowerCase()}</h3><p>${esc(d.x[s.id]||s.c)}</p><p class="ref">Vd ${vdTxt(d)} · ${esc(d.f)}</p></div><div style="margin-top:12px"><button class="btn" id="pnx">${g.i+1<g.list.length?'Siguiente':'Ver resultado'}</button></div>`;
+      const nx=document.getElementById('pnx');nx.focus({preventScroll:true});
+      nx.onclick=()=>{g.i++;g.ans=null;renderPen();window.scrollTo(0,0)};
+    });
+  }
+}
+
 function render(){
   renderTabs();
   if(view==='home')renderHome();
@@ -1640,6 +1748,7 @@ function render(){
   else if(view==='daily')renderDaily();
   else if(view==='match')renderMatch();
   else if(view==='calc')renderCalc();
+  else if(view==='pen')renderPen();
 }
 render();
 </script>
