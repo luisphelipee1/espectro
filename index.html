@@ -1737,7 +1737,7 @@ function renderPen(){
   const d=PEN.find(x=>x.n===pv.drug)||null,s=PSITES.find(x=>x.id===pv.site)||null;
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Consultor</span></div>
-  <div class="stack"><div class="stack" style="gap:10px"><h1>Llegada al sitio de infección</h1><label for="psel" class="sr-only">Antimicrobiano</label><select id="psel" class="search psel-in"><option value="">${pv.drug?'Quitar selección':'Elige un antimicrobiano…'}</option>${[...new Set(PEN.map(x=>x.f))].map(f=>`<optgroup label="${esc(f)}">${PEN.filter(x=>x.f===f).map(x=>`<option value="${esc(x.n)}" ${x.n===pv.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="stack"><div class="stack" style="gap:10px"><h1 style="font-size:clamp(1.05rem,5.4vw,1.7rem);white-space:nowrap">Llegada al sitio de infección</h1><label for="psel" class="sr-only">Antimicrobiano</label><select id="psel" class="search psel-in"><option value="">${pv.drug?'Quitar selección':'Elige un antimicrobiano…'}</option>${[...new Set(PEN.map(x=>x.f))].map(f=>`<optgroup label="${esc(f)}">${PEN.filter(x=>x.f===f).map(x=>`<option value="${esc(x.n)}" ${x.n===pv.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <div class="bodywrap">${bodySvg(d)}</div>
   <div class="row" style="gap:12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${[2,1,0].map(k=>`<span class="row" style="gap:5px">${dot(k)}${PLVL[k][0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div>
   
