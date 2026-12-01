@@ -178,6 +178,19 @@ p{margin:0}
 .topic.locked{opacity:.55;cursor:not-allowed;border-style:dashed}
 .topic.done{border-color:var(--good)}
 .topic.done span{color:var(--good)}
+.bodywrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.bodysvg{width:100%;height:auto;display:block;max-height:62vh}
+.org{cursor:pointer}.org:focus{outline:none}.org:focus-visible text{text-decoration:underline}
+.olbl{font:700 11.5px var(--f-body,system-ui);fill:var(--muted)}.olbl.on{fill:var(--safranin)}
+.org:hover .olbl{fill:var(--ink)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+.pchips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 11px;font-size:.82rem;font-weight:600;color:var(--ink)}
+.pchips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--surface)}
+.ptable{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.84rem}
+.ptable th{text-align:left;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--violet);padding:9px 10px;background:var(--surface2)}
+.ptable td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.ptable td:nth-child(2){white-space:nowrap}
+.ptable tr{cursor:pointer}.ptable tr.on td{background:var(--safranin-soft)}
 .pdot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-size:.65rem;font-weight:800;margin-top:2px}
 .vdbar{position:relative;height:10px;border-radius:99px;background:var(--surface2);margin:6px 0 4px}
 .vdbar i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--safranin))}
@@ -1310,7 +1323,7 @@ function renderHome(){
       <button class="mode" data-go="fichas"><span class="ic">${I.book}</span><h3>Fichas</h3><p>Dosis, espectro, PK/PD</p></button>
       <button class="mode alt" data-go="match"><span class="ic">${I.bolt}</span><h3>Contrarreloj</h3><p>Bichos vs drogas · récord ${st.bestMatch||0}</p></button>
       <button class="mode" data-go="calc"><span class="ic">${I.pill}</span><h3>Calculadoras</h3><p>ClCr, AUC vanco, aminoglucósidos</p></button>
-      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>¿Llega?</h3><p>Penetración por sitio de infección y volumen de distribución</p></button>
+      <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.dish}</span><h3>Mapa de penetración</h3><p>Consulta dónde llega cada antimicrobiano y su volumen de distribución</p></button>
     </div>
     <section class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Rondas por área</h2><span class="muted mono">${(st.topicDone||[]).length}/${Object.keys(TOPICS).length}</span></div>
       ${AREAS.map(a=>{const ks=a.k.filter(k=>TOPICS[k]);const done=ks.filter(k=>(st.topicDone||[]).includes(k)).length;const pct=Math.round(done/ks.length*100);
@@ -1636,7 +1649,7 @@ function renderCalc(){
     calc();
   }
 }
-/* ================= RENDER ================= *//* ================= ¿LLEGA? · PENETRACIÓN Y Vd ================= */
+/* ================= RENDER ================= *//* ================= MAPA DE PENETRACIÓN · CONSULTOR ================= */
 const PSITES=[
  {id:'lcr',n:'SNC y LCR',c:'Los fármacos hidrofílicos, grandes o muy unidos a proteínas cruzan mal la barrera hematoencefálica. La inflamación la abre, pero se cierra a medida que el paciente mejora: por eso se usan dosis meníngeas altas desde el primer día.',r:'Nau R et al., Clin Microbiol Rev 2010'},
  {id:'pul',n:'Pulmón (ELF)',c:'En neumonía importa la concentración en el líquido de revestimiento epitelial (ELF), no la del tejido completo. Daptomicina se inactiva con el surfactante. Aminoglucósidos y vancomicina llegan poco.',r:'Rodvold KA et al., Clin Pharmacokinet 2011'},
@@ -1684,57 +1697,69 @@ const lvl=(d,k)=>{const c=d.p[PSITES.findIndex(s=>s.id===k)];return c==='-'?null
 const vdTxt=d=>d.vdt||(d.vd[0]===d.vd[1]?'≈'+String(d.vd[0]).replace('.',','):String(d.vd[0]).replace('.',',')+'–'+String(d.vd[1]).replace('.',','))+(d.vdt&&!d.vd?'':' L/kg');
 function vdMeaning(d){if(!d.vd)return '';const m=(d.vd[0]+d.vd[1])/2;
   return m<0.4?'Hidrofílico: se queda en el agua extracelular. En sepsis, edema o ascitis el Vd sube y se necesitan cargas más altas.':m<1?'Se reparte en el agua corporal total.':m<5?'Sale del plasma y se concentra en tejidos.':'Se acumula mucho en tejidos: niveles plasmáticos bajos, mala opción para bacteriemia.'}
-let pv={tab:'sitio',site:'lcr',q:'',g:null};
+let pv={drug:'',site:'',q:''};
 const VDMIN=Math.log10(0.08),VDMAX=Math.log10(40),vx=v=>Math.max(0,Math.min(100,(Math.log10(v)-VDMIN)/(VDMAX-VDMIN)*100));
-function vdBar(d){if(!d.vd)return `<div class="vdbar"><i style="left:0;width:0"></i></div>`;const a=vx(d.vd[0]),b=vx(d.vd[1]);return `<div class="vdbar">${[0.2,0.6].map(r=>`<em style="left:${vx(r)}%"></em>`).join('')}<i style="left:${a}%;width:${Math.max(b-a,2.4)}%"></i></div>`}
+function vdBar(d){if(!d.vd)return `<div class="vdbar"></div>`;const a=vx(d.vd[0]),b=vx(d.vd[1]);return `<div class="vdbar">${[0.2,0.6].map(r=>`<em style="left:${vx(r)}%"></em>`).join('')}<i style="left:${a}%;width:${Math.max(b-a,2.4)}%"></i></div>`}
 function dot(l){return l===null?`<span class="pdot" style="background:var(--surface2);color:var(--muted)">?</span>`:`<span class="pdot" style="background:${PLVL[l][1]}"></span>`}
+function bodySvg(d){
+  const fill=k=>{if(!d)return 'var(--violet-soft)';const l=lvl(d,k);return l===null?'var(--surface)':PLVL[l][1]};
+  const stroke=k=>pv.site===k?'var(--safranin)':d?'rgba(0,0,0,.25)':'var(--violet)';
+  const sw=k=>pv.site===k?3:1.5;
+  const org=(k,shapes,lx,ly,ox,oy,anchor,label)=>`<g class="org" data-site="${k}" role="button" tabindex="0" aria-label="${label}"><line x1="${anchor==='start'?lx+label.length*6.4+4:lx-label.length*6.4-4}" y1="${ly-4}" x2="${ox}" y2="${oy}" stroke="var(--muted)" stroke-opacity=".5" stroke-width="1"/>${shapes.replace(/F/g,fill(k)).replace(/S/g,stroke(k)).replace(/W/g,sw(k))}<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="olbl ${pv.site===k?'on':''}">${label}</text>${d&&lvl(d,k)!==null?'':''}</g>`;
+  return `<svg viewBox="0 0 320 440" class="bodysvg" xmlns="http://www.w3.org/2000/svg">
+  <g fill="var(--surface2)" stroke="var(--line)" stroke-width="2">
+    <path d="M104 106 L80 200 L72 272" fill="none" stroke="var(--surface2)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M216 106 L240 200 L248 272" fill="none" stroke="var(--surface2)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M122 266 L128 426" fill="none" stroke="var(--surface2)" stroke-width="26" stroke-linecap="round"/>
+    <path d="M198 266 L192 426" fill="none" stroke="var(--surface2)" stroke-width="26" stroke-linecap="round"/>
+    <rect x="149" y="78" width="22" height="24" rx="6" stroke="none"/>
+    <path d="M106 100 Q160 88 214 100 L224 150 Q214 212 212 276 L108 276 Q106 212 96 150 Z"/>
+    <circle cx="160" cy="50" r="34"/>
+  </g>
+  ${org('lcr','<ellipse cx="160" cy="42" rx="24" ry="17" fill="F" stroke="S" stroke-width="W"/><path d="M160 27 L160 57 M146 36 Q152 42 146 48 M174 36 Q168 42 174 48" stroke="S" stroke-width="1" fill="none"/>',8,40,136,42,'start','SNC y LCR')}
+  ${org('ojo','<circle cx="148" cy="64" r="5" fill="F" stroke="S" stroke-width="W"/><circle cx="172" cy="64" r="5" fill="F" stroke="S" stroke-width="W"/>',312,62,177,64,'end','Ojo (vítreo)')}
+  ${org('pul','<path d="M154 112 Q126 108 120 150 Q118 176 134 178 Q152 176 154 150 Z" fill="F" stroke="S" stroke-width="W"/><path d="M166 112 Q194 108 200 150 Q202 176 186 178 Q168 176 166 150 Z" fill="F" stroke="S" stroke-width="W"/>',8,138,121,140,'start','Pulmón (ELF)')}
+  ${org('bil','<path d="M118 190 Q140 180 172 188 Q168 204 140 208 Q120 208 118 190 Z" fill="F" stroke="S" stroke-width="W"/><ellipse cx="150" cy="210" rx="5" ry="7" fill="F" stroke="S" stroke-width="W"/>',8,196,119,196,'start','Hígado y bilis')}
+  ${org('ori','<ellipse cx="134" cy="226" rx="7" ry="11" fill="F" stroke="S" stroke-width="W"/><ellipse cx="186" cy="226" rx="7" ry="11" fill="F" stroke="S" stroke-width="W"/><path d="M136 236 Q146 244 154 250 M184 236 Q174 244 166 250" stroke="S" stroke-width="1.2" fill="none"/><ellipse cx="160" cy="254" rx="13" ry="10" fill="F" stroke="S" stroke-width="W"/>',312,236,194,230,'end','Riñón y orina')}
+  ${org('pro','<circle cx="160" cy="272" r="6" fill="F" stroke="S" stroke-width="W"/>',8,290,154,274,'start','Próstata')}
+  ${org('hue','<ellipse cx="125" cy="346" rx="11" ry="9" fill="F" stroke="S" stroke-width="W"/><ellipse cx="195" cy="346" rx="11" ry="9" fill="F" stroke="S" stroke-width="W"/><path d="M123 300 L125 337 M197 300 L195 337 M125 355 L127 400 M195 355 L193 400" stroke="S" stroke-width="2.5" stroke-linecap="round" fill="none"/>',8,350,114,346,'start','Hueso')}
+  ${org('int','<circle cx="272" cy="360" r="22" fill="F" stroke="S" stroke-width="W"/><circle cx="278" cy="355" r="8" fill="none" stroke="S" stroke-width="1.5"/><circle cx="264" cy="368" r="2.5" fill="S"/><circle cx="268" cy="372" r="1.8" fill="S"/>',312,326,262,340,'end','Intracelular')}
+  </svg>`;
+}
 function renderPen(){
-  const tabs=[['sitio','Por sitio'],['farm','Por fármaco'],['vd','Vd'],['juego','Juego']];
-  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Penetración y Vd</span></div>
-  <div class="stack"><div><h1>¿Llega?</h1><p class="muted">Cómo llegan los antimicrobianos a cada sitio de infección y cuánto se distribuyen.</p></div>
-  <div class="seg" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-pt="${k}" aria-selected="${pv.tab===k}">${l}</button>`).join('')}</div>
-  <div id="pbody" class="stack"></div>
+  const d=PEN.find(x=>x.n===pv.drug)||null,s=PSITES.find(x=>x.id===pv.site)||null;
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Consultor</span></div>
+  <div class="stack"><div><h1>Mapa de penetración</h1><p class="muted">${d?'Los órganos se pintan según cuánto llega '+esc(d.n)+'. Toca uno para ver el detalle.':'Elige un antimicrobiano abajo, o toca un órgano para ver qué fármacos llegan.'}</p></div>
+  <div class="bodywrap">${bodySvg(d)}</div>
+  <div class="row" style="gap:12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${[2,1,0].map(k=>`<span class="row" style="gap:5px">${dot(k)}${PLVL[k][0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div>
+  <section class="calc" style="gap:10px"><label for="pq" class="eyebrow">Antimicrobiano</label>
+  <input id="pq" class="search" type="search" placeholder="Buscar: vancomicina, azol, quinolona…" value="${esc(pv.q)}" autocomplete="off">
+  <div class="pchips" id="pchips"></div></section>
+  <div id="ptab" class="stack"></div>
+  <details class="drug" style="padding:0"><summary style="padding:14px 16px;font-weight:700;cursor:pointer">Comparar el Vd de todos los antimicrobianos</summary><div style="padding:0 16px 16px" class="stack">
+  <p class="muted" style="font-size:.85rem">Referencias en un adulto: ~0,2 L/kg es el agua extracelular y ~0,6 L/kg el agua corporal total. Sobre 1 L/kg el fármaco se concentra en tejidos. Dosis de carga = Cp objetivo × Vd × peso. Escala logarítmica.</p>
+  ${PEN.filter(x=>x.vd).slice().sort((a,b)=>(a.vd[0]+a.vd[1])-(b.vd[0]+b.vd[1])).map(x=>`<div><div class="row" style="justify-content:space-between;font-size:.85rem"><b>${esc(x.n)}</b><span class="mono muted">${vdTxt(x)}</span></div>${vdBar(x)}</div>`).join('')}</div></details>
   <p class="foot">Valores aproximados en adultos; cambian en pacientes críticos, obesos o quemados. "Parcial" incluye fármacos que llegan solo con inflamación o dosis altas. Verifica con la ficha técnica y el protocolo local.</p></div>`;
-  $app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pv.tab=b.dataset.pt;if(pv.tab!=='juego')pv.g=null;renderPen()});
-  const B=document.getElementById('pbody');
-  if(pv.tab==='sitio'){
-    const s=PSITES.find(x=>x.id===pv.site);
-    const grp=[2,1,0].map(l=>[l,PEN.filter(d=>lvl(d,s.id)===l)]);
-    B.innerHTML=`<div class="seg">${PSITES.map(x=>`<button data-ps="${x.id}" aria-selected="${x.id===s.id}">${esc(x.n)}</button>`).join('')}</div>
-    <div class="explain"><h3>${esc(s.n)}</h3><p>${esc(s.c)}</p><p class="ref">${esc(s.r)}</p></div>
-    ${grp.map(([l,ds])=>ds.length?`<section class="stack" style="gap:8px"><h3 class="row" style="gap:8px">${dot(l)}${PLVL[l][0]} <span class="muted mono" style="font-size:.85rem">${ds.length}</span></h3>${ds.map(d=>`<div class="chart"><b>${esc(d.n)}</b> <small class="muted">${esc(d.f)} · Vd ${vdTxt(d)}</small>${d.x[s.id]?`<p style="margin-top:4px;font-size:.88rem">${esc(d.x[s.id])}</p>`:''}</div>`).join('')}</section>`:'').join('')}`;
-    B.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{pv.site=b.dataset.ps;renderPen()});
-  }else if(pv.tab==='farm'){
-    B.innerHTML=`<input id="pq" class="search" type="search" placeholder="Buscar fármaco o familia" value="${esc(pv.q)}" autocomplete="off"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:.8rem">${PLVL.slice().reverse().map((x,i)=>`<span class="row" style="gap:5px">${dot(2-i)}${x[0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div><div id="plist" class="stack"></div>`;
-    const list=()=>{const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),q=norm(pv.q.trim());
-      document.getElementById('plist').innerHTML=PEN.filter(d=>!q||norm(d.n+' '+d.f).includes(q)).map(d=>`<div class="drug"><button aria-expanded="false"><span><b style="font-family:var(--f-display);font-size:1.05rem">${esc(d.n)}</b><small>${esc(d.f)} · Vd ${vdTxt(d)}</small></span>${I.chev}</button><dl hidden>
-      <div><dt>Volumen de distribución</dt><dd><b class="mono">${vdTxt(d)}</b> · unión a proteínas ${esc(d.pb)}%</dd>${vdBar(d)}<dd class="muted" style="font-size:.85rem">${vdMeaning(d)}</dd></div>
-      <div><dt>Llegada por sitio</dt>${PSITES.map(s=>{const l=lvl(d,s.id);return `<dd class="row" style="align-items:flex-start;gap:8px;margin-top:6px">${dot(l)}<span><b>${esc(s.n)}</b> · ${l===null?'sin datos firmes':PLVL[l][0].toLowerCase()}${d.x[s.id]?`<br><small class="muted">${esc(d.x[s.id])}</small>`:''}</span></dd>`}).join('')}</div></dl></div>`).join('')||'<p class="muted">Sin resultados.</p>';
-      document.querySelectorAll('#plist .drug > button').forEach(b=>b.onclick=()=>{const dd=b.parentElement,dl=dd.querySelector('dl'),open=dl.hidden;dl.hidden=!open;dd.classList.toggle('open',open);b.setAttribute('aria-expanded',open)})};
-    const i=document.getElementById('pq');i.oninput=()=>{pv.q=i.value;list()};list();
-  }else if(pv.tab==='vd'){
-    const ds=PEN.filter(d=>d.vd).slice().sort((a,b)=>(a.vd[0]+a.vd[1])-(b.vd[0]+b.vd[1]));
-    B.innerHTML=`<div class="explain"><h3>Qué te dice el Vd</h3><p>Es el volumen "aparente" en que tendría que diluirse el fármaco para explicar su nivel en plasma. Referencias en un adulto: ~0,2 L/kg es el agua extracelular y ~0,6 L/kg el agua corporal total. Sobre 1 L/kg, el fármaco se concentra en tejidos.</p><p style="margin-top:6px">Para qué sirve: la dosis de carga depende del Vd (Carga = Cp objetivo × Vd × peso). Un Vd alto significa poco fármaco en sangre; un Vd bajo e hidrofílico sube en sepsis y edema.</p></div>
-    <div class="calc" style="gap:10px"><div class="vdaxis"><span style="left:${vx(0.1)}%">0,1</span><span style="left:${vx(0.2)}%">0,2</span><span style="left:${vx(0.6)}%">0,6</span><span style="left:${vx(2)}%">2</span><span style="left:${vx(10)}%">10</span><span style="left:${vx(30)}%">30 L/kg</span></div>
-    ${ds.map(d=>`<div><div class="row" style="justify-content:space-between;font-size:.85rem"><b>${esc(d.n)}</b><span class="mono muted">${vdTxt(d)}</span></div>${vdBar(d)}</div>`).join('')}
-    <p class="muted" style="font-size:.8rem">Escala logarítmica. Líneas verticales: agua extracelular (0,2) y agua corporal total (0,6).</p></div>`;
-  }else{
-    if(!pv.g){const pool=[];PEN.forEach(d=>PSITES.forEach(s=>{const l=lvl(d,s.id);if(l!==null)pool.push([d,s,l])}));pv.g={list:shuffle(pool).slice(0,10),i:0,score:0,ans:null}}
-    const g=pv.g;
-    if(g.i>=g.list.length){B.innerHTML=`<div class="stack" style="text-align:center;align-items:center"><span class="eyebrow">Ronda terminada</span><h1 class="mono">${g.score}/${g.list.length}</h1><p class="muted">Cada acierto suma 5 XP.</p><button class="btn" id="pgn">Otra ronda</button></div>`;document.getElementById('pgn').onclick=()=>{pv.g=null;renderPen()};return}
-    const [d,s,l]=g.list[g.i];
-    B.innerHTML=`<div class="row" style="gap:10px"><div class="progress" style="flex:1"><span style="width:${g.i/g.list.length*100}%"></span></div><span class="mono muted">${g.i+1}/${g.list.length}</span></div>
-    <div class="chart" style="text-align:center;padding:22px 16px"><span class="eyebrow">¿Llega?</span><h2 style="margin-top:6px">${esc(d.n)}</h2><p class="muted" style="margin:4px 0">a</p><h2>${esc(s.n)}</h2></div>
-    <div class="opts">${[2,1,0].map(k=>`<button class="opt" data-pl="${k}"><span class="row" style="gap:10px">${dot(k)}${PLVL[k][0]}</span></button>`).join('')}</div><div id="pfb"></div>`;
-    B.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{
-      if(g.ans!==null)return;const k=+b.dataset.pl,ok=k===l;g.ans=k;
-      B.querySelectorAll('[data-pl]').forEach(o=>{o.disabled=true;const kk=+o.dataset.pl;if(kk===l)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-      record(ok,null);if(ok){g.score++;addXp(5)}
-      document.getElementById('pfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Era: '+PLVL[l][0].toLowerCase()}</h3><p>${esc(d.x[s.id]||s.c)}</p><p class="ref">Vd ${vdTxt(d)} · ${esc(d.f)}</p></div><div style="margin-top:12px"><button class="btn" id="pnx">${g.i+1<g.list.length?'Siguiente':'Ver resultado'}</button></div>`;
-      const nx=document.getElementById('pnx');nx.focus({preventScroll:true});
-      nx.onclick=()=>{g.i++;g.ans=null;renderPen();window.scrollTo(0,0)};
-    });
+  const chips=()=>{const q=norm(pv.q.trim());const ds=PEN.filter(x=>!q||norm(x.n+' '+x.f).includes(q));
+    document.getElementById('pchips').innerHTML=ds.map(x=>`<button data-pd="${esc(x.n)}" aria-pressed="${x.n===pv.drug}">${esc(x.n)}</button>`).join('')||'<span class="muted">Sin resultados</span>';
+    document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{pv.drug=pv.drug===b.dataset.pd?'':b.dataset.pd;renderPen();document.getElementById('ptab').scrollIntoView({behavior:'smooth',block:'start'})})};
+  const q=document.getElementById('pq');q.oninput=()=>{pv.q=q.value;chips()};chips();
+  $app.querySelectorAll('.org').forEach(g=>{const f=()=>{pv.site=pv.site===g.dataset.site?'':g.dataset.site;renderPen()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+  const T=document.getElementById('ptab');let h='';
+  if(s)h+=`<div class="explain"><h3>${esc(s.n)}</h3><p>${esc(s.c)}</p><p class="ref">${esc(s.r)}</p></div>`;
+  if(d){
+    h+=`<div class="res"><div class="big"><span class="eyebrow">${esc(d.f)}</span><b>${esc(d.n)}</b></div>
+    <dl class="kv"><div><dt>Volumen de distribución</dt><dd class="mono">${vdTxt(d)}</dd></div><div><dt>Unión a proteínas</dt><dd class="mono">${esc(d.pb)}%</dd></div></dl>${vdBar(d)}<p class="muted" style="font-size:.85rem">${vdMeaning(d)}</p></div>
+    <table class="ptable"><thead><tr><th>Sitio</th><th>Llegada</th><th>Comentario</th></tr></thead><tbody>${PSITES.map(x=>{const l=lvl(d,x.id);return `<tr class="${x.id===pv.site?'on':''}" data-row="${x.id}"><td><b>${esc(x.n)}</b></td><td><span class="row" style="gap:6px">${dot(l)}${l===null?'Sin datos':PLVL[l][0]}</span></td><td>${esc(d.x[x.id]||'')}</td></tr>`}).join('')}</tbody></table>`;
+  }else if(s){
+    const ds=PEN.filter(x=>lvl(x,s.id)!==null).sort((a,b)=>lvl(b,s.id)-lvl(a,s.id));
+    h+=`<table class="ptable"><thead><tr><th>Antimicrobiano</th><th>Llegada</th><th>Comentario</th></tr></thead><tbody>${ds.map(x=>{const l=lvl(x,s.id);return `<tr data-drow="${esc(x.n)}"><td><b>${esc(x.n)}</b><br><small class="muted">Vd ${vdTxt(x)}</small></td><td><span class="row" style="gap:6px">${dot(l)}${PLVL[l][0]}</span></td><td>${esc(x.x[s.id]||'')}</td></tr>`}).join('')}</tbody></table>
+    <p class="muted" style="font-size:.8rem">Toca un antimicrobiano para ver su tabla completa.</p>`;
   }
+  T.innerHTML=h;
+  T.querySelectorAll('[data-row]').forEach(r=>r.onclick=()=>{pv.site=pv.site===r.dataset.row?'':r.dataset.row;renderPen()});
+  T.querySelectorAll('[data-drow]').forEach(r=>r.onclick=()=>{pv.drug=r.dataset.drow;renderPen();document.getElementById('ptab').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 
 function render(){
