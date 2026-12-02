@@ -1257,8 +1257,9 @@ function addXp(n,label){
   const after=rankOf(st.xp);
   if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',RANKS[after][1],'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'),700);
 }
-function record(ok,id){
+function record(ok,id,meta){
   st.answered++;
+  if(meta&&st.profile){st.outbox=st.outbox||[];st.outbox.push({m:meta.m,id:meta.id||id||'',t:meta.t||'',q:String(meta.q||'').slice(0,300),ok:!!ok,at:new Date().toISOString()});if(st.outbox.length>1500)st.outbox=st.outbox.slice(-1500);queueSync()}
   if(ok){st.correct++;st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo);if(id)st.wrong=st.wrong.filter(w=>w!==id)}
   else{st.combo=0;if(id&&!st.wrong.includes(id))st.wrong.push(id)}
   save();
@@ -1297,7 +1298,7 @@ function renderTabs(){
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 function go(v){view=v;render();window.scrollTo(0,0)}
-function topbar(){return `<div class="topbar"><div class="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips"><span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span></div></div>`}
+function topbar(){return `<div class="topbar"><div class="brand" id="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips">${adm.tok?`<button class="chip" data-go="admin" style="color:var(--violet)" title="Panel de administración">${I.shield}<span>Panel</span></button>`:''}<span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span></div></div>`}
 
 /* ================= INICIO ================= */
 function renderHome(){
@@ -1334,6 +1335,7 @@ function renderHome(){
         <div class="topics">${ks.map(k=>{const t=TOPICS[k],dn=(st.topicDone||[]).includes(k),lock=t.req&&!(st.topicDone||[]).includes(t.req),best=(st.topicBest||{})[k];return `<button class="topic ${lock?'locked':''} ${dn?'done':''}" data-topic="${k}" ${lock?'disabled':''}><b>${esc(t.n)}</b><span>${lock?'Desbloquea con 80% en el nivel anterior':(dn?'Superada':Q.filter(q=>t.tags.includes(q.t)).length+' preguntas')+(best!=null?' · mejor '+best+'%':'')}</span></button>`}).join('')}</div></details>`}).join('')}
     </section>
     ${st.wrong.length?`<button class="btn ghost" id="review">Repasar mis ${st.wrong.length} errores</button>`:''}
+    ${profileCard()}
     <div class="stats">
       <div class="stat"><b class="mono">${acc}%</b><span>Precisión</span></div>
       <div class="stat"><b class="mono">${st.bestCombo}</b><span>Mejor combo</span></div>
@@ -1349,6 +1351,7 @@ function renderHome(){
     <p class="foot">Contenido educativo basado en guías IDSA, ASHP y ensayos clínicos (actualizado a nov 2026). Verifica siempre con protocolos locales y la ficha técnica.</p>
   </div>`;
   const r=document.getElementById('review');if(r)r.onclick=()=>startQuiz(true);
+  const pe=document.getElementById('pedit');if(pe)pe.onclick=()=>{onb.edit=true;renderOnboard()};
   const dq=document.getElementById('dqgo');if(dq)dq.onclick=()=>go('daily');
   const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(st))));
   document.getElementById('bkcopy').onclick=()=>{const c=code();const box=document.getElementById('bkbox'),t=document.getElementById('bktxt');
@@ -1401,7 +1404,7 @@ function answerQuiz(k){
   if(qz.answered)return;qz.answered=true;
   const q=qz.list[qz.i],ok=k===q.a;
   $app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.a)b.classList.add('ok');else if(kk===k)b.classList.add('no')});
-  record(ok,q.id);
+  record(ok,q.id,{m:'quiz',t:q.t,q:q.q});
   if(ok){qz.score++;addXp(10+(st.combo>=5?5:0),st.combo>=5?'combo':'')}
   document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r)}</p></div><div style="margin-top:12px"><button class="btn" id="nx">${qz.i+1<qz.list.length?'Siguiente':'Ver resultado'}</button></div>`;
   const nx=document.getElementById('nx');nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1460,7 +1463,7 @@ function answerSwipe(saidTrue){
   if(sw.done)return;sw.done=true;
   const cur=sw.list[sw.i],ok=saidTrue===cur.v,top=document.getElementById('top');
   top.style.transition='transform .35s ease, opacity .35s';top.style.transform=`translateX(${saidTrue?420:-420}px) rotate(${saidTrue?20:-20}deg)`;top.style.opacity='0';
-  st.swipes++;record(ok,null);if(ok){sw.score++;addXp(5)}else save();
+  st.swipes++;record(ok,null,{m:'desliza',q:cur.s});if(ok){sw.score++;addXp(5)}else save();
   checkBadges();
   document.getElementById('swb').hidden=true;
   document.getElementById('sfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Incorrecto'} · era ${cur.v?'verdadero':'falso'}</h3><p>${esc(cur.e)}</p></div><div style="margin-top:12px"><button class="btn" id="snx">${sw.i+1<sw.list.length?'Siguiente carta':'Terminar mazo'}</button></div>`;
@@ -1495,7 +1498,7 @@ function renderCase(){
   $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(cs.ans)return;cs.ans=true;const k=+b.dataset.k,ok=k===s.a;
     $app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const kk=+o.dataset.k;if(kk===s.a)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-    record(ok,null);if(ok){cs.score++;addXp(15)}
+    record(ok,null,{m:'caso',id:c.id+'#'+(cs.i+1),t:c.tag,q:c.title+' · '+s.q});if(ok){cs.score++;addXp(15)}
     document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Buena decisión':'Revisemos'}</h3><p>${esc(s.e)}</p></div><div style="margin-top:12px"><button class="btn" id="nx">${cs.i+1<c.steps.length?'Siguiente decisión':'Cerrar caso'}</button></div>`;
     const nx=document.getElementById('nx');nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
     nx.onclick=()=>{cs.i++;cs.ans=false;cs.order=null;renderCase();window.scrollTo(0,0)};
@@ -1543,7 +1546,7 @@ function renderDaily(){
   $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(ans)return;ans=true;const k=+b.dataset.k,ok=k===q.a;
     $app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const kk=+o.dataset.k;if(kk===q.a)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-    st.dq={date:today(),ok};record(ok,q.id);if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
+    st.dq={date:today(),ok};record(ok,q.id,{m:'diaria',t:q.t,q:q.q});if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
     document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r||'')}</p></div><div style="margin-top:12px"><button class="btn" data-go="home">Volver al inicio</button></div>`;
   });
 }
@@ -1770,6 +1773,9 @@ function renderPen(){
 
 function render(){
   renderTabs();
+  if(!st.profile&&view!=='admin'&&view!=='adminlogin'){renderOnboard();return}
+  if(view==='admin'){renderAdmin();return}
+  if(view==='adminlogin'){renderAdminLogin();return}
   if(view==='home')renderHome();
   else if(view==='quiz'){if(!qz||qz.i>=qz.list.length)startQuiz(false);else renderQuiz()}
   else if(view==='swipe')renderSwipe();
@@ -1781,7 +1787,163 @@ function render(){
   else if(view==='calc')renderCalc();
   else if(view==='pen')renderPen();
 }
+/* ================= PERFILES Y NUBE ================= */
+/* Para activar la nube: pega aquí la URL y la clave "anon public" de tu proyecto Supabase
+   (Project Settings → API). La clave anon es pública por diseño: los datos quedan protegidos
+   por las políticas del archivo supabase/setup.sql. */
+const CLOUD={url:'',key:''};
+const TIPOS=[['becado','Becado/a de infectología'],['infectologo','Infectólogo/a'],['est_qf','Estudiante de Química y Farmacia'],['qf','Químico/a farmacéutico/a'],['micro','Microbiólogo/a']];
+const tipoN=k=>(TIPOS.find(t=>t[0]===k)||[k,k])[1];
+const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+const rndSecret=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+
+async function rpc(fn,body,token){
+  const r=await fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+(token||CLOUD.key)},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+function statsPayload(){return {xp:st.xp,correct:st.correct,answered:st.answered,streak:st.streak,best_combo:st.bestCombo,cases_done:st.casesDone.length,badges:st.badges.length,topics_done:(st.topicDone||[]).length,topic_best:st.topicBest||{}}}
+
+let syncT=null,syncing=false;
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,4000)}
+async function syncNow(){
+  if(!cloudOn()||!st.profile||syncing||!navigator.onLine)return;
+  syncing=true;
+  try{
+    const batch=(st.outbox||[]).slice(0,200);
+    const p=st.profile;
+    const res=await rpc('esp_sync',{p_pid:p.pid,p_secret:p.secret,p_username:p.username,p_tipo:p.tipo,p_stats:statsPayload(),p_answers:batch});
+    if(res==='ok'){st.outbox=(st.outbox||[]).slice(batch.length);p.synced=true;p.taken=false;save();if((st.outbox||[]).length)queueSync()}
+    else if(res==='taken'){p.taken=true;p.synced=false;save();if(view==='home')render()}
+  }catch(e){}
+  syncing=false;
+}
+addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow()});
+
+/* ---------- Registro del perfil ---------- */
+let onb={edit:false};
+function renderOnboard(){
+  const p=st.profile||{};
+  document.getElementById('tabs').innerHTML='';
+  $app.innerHTML=`<div class="stack" style="padding-top:8px">
+    ${onb.edit?`<div class="head"><button class="back" id="onbback" aria-label="Volver">${I.back}</button><h2>Editar perfil</h2></div>`:`<div class="brand" id="brand"><i aria-hidden="true"></i>Espectro</div>
+    <section class="rank"><span class="eyebrow">Bienvenido/a</span><h1>Crea tu perfil</h1><small>Así tu progreso queda guardado y asociado a ti.</small></section>`}
+    <label class="fld" for="un"><span>Nombre de usuario</span></label>
+    <input id="un" class="search" maxlength="30" autocomplete="nickname" autocapitalize="none" placeholder="ej. lfelipe" value="${esc(p.username||'')}">
+    <span class="fld"><span>¿Qué eres?</span></span>
+    <div class="opts" id="tipos">${TIPOS.map(([k,n])=>`<button class="opt ${p.tipo===k?'ok':''}" data-tipo="${k}"><span>${esc(n)}</span></button>`).join('')}</div>
+    <p class="muted" id="onberr" style="font-size:.85rem;min-height:1.2em"></p>
+    <button class="btn" id="onbgo">${onb.edit?'Guardar cambios':'Empezar'}</button>
+    <p class="foot">Se guarda tu nombre de usuario, tu tipo de perfil, tu puntaje y las preguntas que respondes. Solo el administrador de Espectro puede verlo.</p>
+  </div>`;
+  let tipo=p.tipo||'';
+  $app.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;$app.querySelectorAll('[data-tipo]').forEach(x=>x.classList.toggle('ok',x===b))});
+  const back=document.getElementById('onbback');if(back)back.onclick=()=>{onb.edit=false;go('home')};
+  document.getElementById('onbgo').onclick=async()=>{
+    const un=document.getElementById('un').value.trim(),err=document.getElementById('onberr');
+    if(!/^[\p{L}\p{N}._\- ]{2,30}$/u.test(un)){err.textContent='Usa entre 2 y 30 caracteres (letras, números, punto, guion).';return}
+    if(!tipo){err.textContent='Elige qué tipo de perfil eres.';return}
+    const prev=st.profile;
+    st.profile=Object.assign({pid:uuid(),secret:rndSecret(),created:today()},prev||{},{username:un,tipo,synced:false});
+    if(cloudOn()&&navigator.onLine){
+      const b=document.getElementById('onbgo');b.disabled=true;b.textContent='Guardando…';
+      try{const res=await rpc('esp_sync',{p_pid:st.profile.pid,p_secret:st.profile.secret,p_username:un,p_tipo:tipo,p_stats:statsPayload(),p_answers:[]});
+        if(res==='taken'){st.profile=prev||null;b.disabled=false;b.textContent=onb.edit?'Guardar cambios':'Empezar';err.textContent='Ese nombre de usuario ya existe. Prueba otro.';return}
+        if(res==='ok')st.profile.synced=true;
+      }catch(e){}
+    }
+    st.profile.taken=false;save();onb.edit=false;toast(prev?'Perfil actualizado':'¡Hola, '+un+'!');go('home');
+  };
+}
+function profileCard(){
+  const p=st.profile;if(!p)return '';
+  const status=p.taken?'<span style="color:var(--bad)">Ese nombre ya está en uso: cámbialo para sincronizar</span>':!cloudOn()?'Guardado en este dispositivo':p.synced?'Sincronizado':'Pendiente de sincronizar';
+  return `<section class="calc"><div class="row" style="justify-content:space-between"><div><span class="eyebrow">Tu perfil</span><h3>${esc(p.username)}</h3><small class="muted">${esc(tipoN(p.tipo))} · ${status}</small></div><button class="btn ghost" id="pedit" style="width:auto;padding:10px 14px">Editar</button></div></section>`;
+}
+
+/* ---------- Administración (solo tu cuenta) ---------- */
+const AKEY='espectro-admin-v1';
+let adm={tok:null,ref:null,exp:0,data:null,filter:'',sel:null,tab:'perfiles'};
+try{Object.assign(adm,JSON.parse(localStorage.getItem(AKEY)||'{}'))}catch(e){}
+function admSave(){try{localStorage.setItem(AKEY,JSON.stringify({tok:adm.tok,ref:adm.ref,exp:adm.exp}))}catch(e){}}
+async function authToken(grant,body){
+  const r=await fetch(CLOUD.url.replace(/\/$/,'')+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||'Error de acceso');
+  adm.tok=j.access_token;adm.ref=j.refresh_token;adm.exp=Date.now()+(j.expires_in||3600)*1000-60000;admSave();
+}
+async function admFetch(path){
+  if(adm.exp<Date.now()&&adm.ref){try{await authToken('refresh_token',{refresh_token:adm.ref})}catch(e){admLogout();throw e}}
+  const r=await fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/'+path,{headers:{apikey:CLOUD.key,Authorization:'Bearer '+adm.tok}});
+  if(r.status===401){admLogout();throw new Error('Sesión expirada')}
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}
+function admLogout(){adm.tok=adm.ref=null;adm.exp=0;adm.data=null;admSave()}
+let brandTaps=0,brandT;
+document.addEventListener('click',e=>{if(!e.target.closest('#brand'))return;brandTaps++;clearTimeout(brandT);brandT=setTimeout(()=>brandTaps=0,1500);if(brandTaps>=5){brandTaps=0;go(adm.tok?'admin':'adminlogin')}});
+
+function renderAdminLogin(){
+  document.getElementById('tabs').innerHTML='';
+  $app.innerHTML=`<div class="stack"><div class="head"><button class="back" id="alback" aria-label="Volver">${I.back}</button><h2>Administración</h2></div>
+  ${!cloudOn()?`<section class="calc"><h3>Nube no configurada</h3><p class="muted" style="font-size:.9rem">Falta pegar la URL y la clave de Supabase en la constante CLOUD de index.html. Mientras tanto, los perfiles se guardan solo en cada celular.</p></section>`:`
+  <label class="fld" for="ae"><span>Correo</span></label><input id="ae" class="search" type="email" autocomplete="username">
+  <label class="fld" for="ap"><span>Contraseña</span></label><input id="ap" class="search" type="password" autocomplete="current-password">
+  <p class="muted" id="aerr" style="font-size:.85rem;min-height:1.2em"></p><button class="btn" id="ago">Entrar</button>`}</div>`;
+  document.getElementById('alback').onclick=()=>go('home');
+  const b=document.getElementById('ago');if(b)b.onclick=async()=>{b.disabled=true;try{await authToken('password',{email:document.getElementById('ae').value.trim(),password:document.getElementById('ap').value});go('admin')}catch(e){document.getElementById('aerr').textContent=e.message;b.disabled=false}};
+}
+async function loadAdmin(){
+  const [profiles,answers]=await Promise.all([
+    admFetch('esp_profiles?select=pid,username,tipo,created_at,last_seen,xp,correct,answered,streak,best_combo,cases_done,badges,topics_done,topic_best&order=xp.desc'),
+    admFetch('esp_answers?select=pid,mode,qid,tema,pregunta,ok,at&order=at.desc&limit=5000')]);
+  adm.data={profiles,answers};
+}
+const fdt=s=>{if(!s)return '—';const d=new Date(s);return d.toLocaleDateString('es-CL',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+async function renderAdmin(){
+  document.getElementById('tabs').innerHTML='';
+  if(!adm.tok){go('adminlogin');return}
+  if(!adm.data){$app.innerHTML=`<div class="stack"><div class="head"><button class="back" data-go="home" aria-label="Volver">${I.back}</button><h2>Panel de perfiles</h2></div><p class="muted">Cargando…</p></div>`;
+    try{await loadAdmin()}catch(e){$app.innerHTML=`<div class="stack"><div class="head"><button class="back" data-go="home" aria-label="Volver">${I.back}</button><h2>Panel de perfiles</h2></div><p class="muted">No se pudo cargar: ${esc(e.message)}. Si es la primera vez, revisa que tu correo esté en la función esp_is_admin del setup.sql.</p><button class="btn ghost" id="alo">Cerrar sesión</button></div>`;document.getElementById('alo').onclick=()=>{admLogout();go('home')};return}
+    if(view!=='admin')return}
+  const {profiles,answers}=adm.data;
+  if(adm.sel){renderAdminProfile(profiles.find(p=>p.pid===adm.sel),answers.filter(a=>a.pid===adm.sel));return}
+  const counts={};profiles.forEach(p=>counts[p.tipo]=(counts[p.tipo]||0)+1);
+  const list=profiles.filter(p=>!adm.filter||p.tipo===adm.filter);
+  const ids=new Set(list.map(p=>p.pid));
+  const agg={};answers.filter(a=>ids.has(a.pid)).forEach(a=>{const k=a.mode+'|'+(a.qid||a.pregunta);const g=agg[k]||(agg[k]={q:a.pregunta,t:a.tema,m:a.mode,n:0,ok:0});g.n++;if(a.ok)g.ok++});
+  const hard=Object.values(agg).filter(g=>g.n>=2).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n).slice(0,25);
+  const tot=answers.filter(a=>ids.has(a.pid)),okN=tot.filter(a=>a.ok).length;
+  $app.innerHTML=`<div class="stack"><div class="head"><button class="back" data-go="home" aria-label="Volver">${I.back}</button><h2 style="flex:1">Panel de perfiles</h2><button class="chip" id="arf">Actualizar</button></div>
+  <div class="stats"><div class="stat"><b class="mono">${list.length}</b><span>Perfiles</span></div><div class="stat"><b class="mono">${tot.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div><div class="stat"><b class="mono">${pct(okN,tot.length)}</b><span>Precisión</span></div></div>
+  <div class="row" style="flex-wrap:wrap;gap:6px"><button class="chip" data-f="" style="${!adm.filter?'border-color:var(--violet);color:var(--violet)':''}">Todos · ${profiles.length}</button>${TIPOS.map(([k,n])=>`<button class="chip" data-f="${k}" style="${adm.filter===k?'border-color:var(--violet);color:var(--violet)':''}">${esc(n)} · ${counts[k]||0}</button>`).join('')}</div>
+  <div class="btn-row"><button class="btn ${adm.tab==='perfiles'?'':'ghost'}" data-at="perfiles">Perfiles</button><button class="btn ${adm.tab==='preguntas'?'':'ghost'}" data-at="preguntas">Preguntas difíciles</button></div>
+  ${adm.tab==='perfiles'?(list.length?list.map((p,i)=>`<button class="opt" data-pid="${p.pid}"><span class="k">${i+1}</span><span style="flex:1"><b>${esc(p.username)}</b><br><small class="muted">${esc(tipoN(p.tipo))} · visto ${fdt(p.last_seen)}</small></span><span class="mono" style="text-align:right">${(p.xp||0).toLocaleString('es-CL')} XP<br><small class="muted">${pct(p.correct,p.answered)} de ${p.answered}</small></span></button>`).join(''):'<p class="muted">Aún no hay perfiles de este tipo.</p>')
+  :(hard.length?hard.map(g=>`<div class="chart"><div class="row" style="justify-content:space-between"><span class="tag">${esc(g.m)}${g.t?' · '+esc(g.t):''}</span><span class="mono" style="color:${g.ok/g.n<.5?'var(--bad)':'var(--muted)'}">${pct(g.ok,g.n)} de ${g.n}</span></div><p style="margin-top:6px">${esc(g.q)}</p></div>`).join(''):'<p class="muted">Faltan respuestas para calcular (mínimo 2 por pregunta).</p>')}
+  <button class="btn ghost" id="alo">Cerrar sesión de administrador</button></div>`;
+  document.getElementById('arf').onclick=()=>{adm.data=null;renderAdmin()};
+  document.getElementById('alo').onclick=()=>{admLogout();go('home')};
+  $app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{adm.filter=b.dataset.f;renderAdmin()});
+  $app.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{adm.tab=b.dataset.at;renderAdmin()});
+  $app.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{adm.sel=b.dataset.pid;renderAdmin();window.scrollTo(0,0)});
+}
+function renderAdminProfile(p,ans){
+  if(!p){adm.sel=null;renderAdmin();return}
+  const tb=Object.entries(p.topic_best||{}).map(([k,v])=>[TOPICS[k]?TOPICS[k].n:k,v]).sort((a,b)=>b[1]-a[1]);
+  const byMode={};ans.forEach(a=>{const g=byMode[a.mode]||(byMode[a.mode]={n:0,ok:0});g.n++;if(a.ok)g.ok++});
+  $app.innerHTML=`<div class="stack"><div class="head"><button class="back" id="apb" aria-label="Volver al panel">${I.back}</button><div style="flex:1"><h2>${esc(p.username)}</h2><small class="muted">${esc(tipoN(p.tipo))} · desde ${fdt(p.created_at)}</small></div></div>
+  <div class="stats"><div class="stat"><b class="mono">${(p.xp||0).toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${pct(p.correct,p.answered)}</b><span>Precisión</span></div><div class="stat"><b class="mono">${p.answered||0}</b><span>Respondidas</span></div>
+  <div class="stat"><b class="mono">${p.streak||0}</b><span>Racha</span></div><div class="stat"><b class="mono">${p.cases_done||0}</b><span>Casos</span></div><div class="stat"><b class="mono">${p.badges||0}</b><span>Medallas</span></div></div>
+  ${Object.keys(byMode).length?`<div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(byMode).map(([m,g])=>`<span class="chip">${esc(m)} · ${pct(g.ok,g.n)} de ${g.n}</span>`).join('')}</div>`:''}
+  ${tb.length?`<section class="calc"><h3>Mejor puntaje por ronda</h3>${tb.map(([n,v])=>`<div class="row" style="justify-content:space-between"><span>${esc(n)}</span><span class="mono" style="color:${v>=80?'var(--good)':v<50?'var(--bad)':'var(--ink)'}">${v}%</span></div>`).join('')}</section>`:''}
+  <h3>Últimas respuestas</h3>
+  ${ans.length?ans.slice(0,150).map(a=>`<div class="chart" style="border-left:4px solid ${a.ok?'var(--good)':'var(--bad)'}"><div class="row" style="justify-content:space-between"><span class="tag">${esc(a.mode)}${a.tema?' · '+esc(a.tema):''}</span><small class="muted mono">${fdt(a.at)}</small></div><p style="margin-top:6px">${esc(a.pregunta)}</p><small style="color:${a.ok?'var(--good)':'var(--bad)'};font-weight:700">${a.ok?'Correcta':'Incorrecta'}</small></div>`).join(''):'<p class="muted">Todavía no hay respuestas registradas.</p>'}
+  </div>`;
+  document.getElementById('apb').onclick=()=>{adm.sel=null;renderAdmin();window.scrollTo(0,0)};
+}
+
 render();
+syncNow();
 </script>
 
 <script>if('serviceWorker' in navigator){
