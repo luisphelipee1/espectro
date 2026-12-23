@@ -246,6 +246,10 @@ p{margin:0}
 .area-ring span{width:34px;height:34px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:.68rem;font-weight:700}
 .area[open] summary{border-bottom:1px solid var(--line)}
 .area .topics{padding:12px 14px}
+.gstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:6px 0 4px;max-width:260px}
+.gstrip span{font-size:.68rem;color:var(--muted);text-align:center;font-weight:700}
+.gstrip i{display:block;height:9px;border-radius:3px;border:1px solid var(--line);margin-bottom:2px}
+.glink{background:none;border:none;padding:8px 0;color:var(--violet);font-weight:700;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
 /* tabbar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;justify-content:center;z-index:5}
 .tabbar nav{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
@@ -1293,7 +1297,7 @@ function showModal(ic,eyebrow,title,desc){
 let view='home';
 const TABS=[['home','Inicio','home'],['quiz','Quiz','quiz'],['swipe','Desliza','swipe'],['pen','Llegada','body'],['fichas','Fichas','book']];
 function renderTabs(){
-  document.getElementById('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" data-go="${k}" ${view===k||(view==='case'&&k==='cases')?'aria-current="page"':''}>${I[ic]}<span>${l}</span></button>`).join('');
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" data-go="${k}" ${view===k||(view==='case'&&k==='cases')||(view==='abs'&&k==='pen')?'aria-current="page"':''}>${I[ic]}<span>${l}</span></button>`).join('');
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 function go(v){view=v;render();window.scrollTo(0,0)}
@@ -1327,6 +1331,7 @@ function renderHome(){
       <button class="mode alt" data-go="match"><span class="ic">${I.bolt}</span><h3>Contrarreloj</h3><p>Bichos vs drogas · récord ${st.bestMatch||0}</p></button>
       <button class="mode" data-go="calc"><span class="ic">${I.pill}</span><h3>Calculadoras</h3><p>ClCr, AUC vanco, aminoglucósidos</p></button>
       <button class="mode alt" data-go="pen" style="grid-column:1/-1;min-height:0"><span class="ic">${I.body}</span><h3>Llegada al sitio de infección</h3><p>Consulta a qué sitios llega cada antimicrobiano y su volumen de distribución</p></button>
+      <button class="mode" data-go="abs" style="grid-column:1/-1;min-height:0"><span class="ic">${I.pill}</span><h3>¿Dónde se absorbe?</h3><p>Estómago, duodeno, yeyuno, íleon o colon: terapias orales y TBC</p></button>
     </div>
     <section class="stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h2>Rondas por área</h2><span class="muted mono">${(st.topicDone||[]).length}/${Object.keys(TOPICS).length}</span></div>
       ${AREAS.map(a=>{const ks=a.k.filter(k=>TOPICS[k]);const done=ks.filter(k=>(st.topicDone||[]).includes(k)).length;const pct=Math.round(done/ks.length*100);
@@ -1519,7 +1524,8 @@ function listF(){
   const q=fq.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const items=F.filter(f=>(fg==='all'||grp(f)===fg)).filter(f=>!q||norm(f.n+' '+f.c+' '+f.esp+' '+f.ojo).includes(q));
-  document.getElementById('flist').innerHTML=items.length?items.map(f=>`<div class="drug"><button aria-expanded="false" data-f="${esc(f.n)}"><span><b style="font-family:var(--f-display);font-size:1.05rem">${esc(f.n)}</b><small>${esc(f.c)}</small></span>${I.chev}</button><dl hidden><div><dt>${(f.L||LB)[0]}</dt><dd>${esc(f.esp)}</dd></div><div><dt>${(f.L||LB)[1]}</dt><dd class="dose">${esc(f.d)}</dd></div><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:120px"><dt>${(f.L||LB)[2]}</dt><dd>${esc(f.aj)}</dd></div><div style="flex:1;min-width:120px"><dt>${(f.L||LB)[3]}</dt><dd>${esc(f.pk)}</dd></div></div><div><dt>${(f.L||LB)[4]}</dt><dd>${esc(f.ojo)}</dd></div></dl></div>`).join(''):`<p class="muted">No hay fichas que coincidan con "${esc(fq)}".</p>`;
+  document.getElementById('flist').innerHTML=items.length?items.map(f=>`<div class="drug"><button aria-expanded="false" data-f="${esc(f.n)}"><span><b style="font-family:var(--f-display);font-size:1.05rem">${esc(f.n)}</b><small>${esc(f.c)}</small></span>${I.chev}</button><dl hidden><div><dt>${(f.L||LB)[0]}</dt><dd>${esc(f.esp)}</dd></div><div><dt>${(f.L||LB)[1]}</dt><dd class="dose">${esc(f.d)}</dd></div><div class="row" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:120px"><dt>${(f.L||LB)[2]}</dt><dd>${esc(f.aj)}</dd></div><div style="flex:1;min-width:120px"><dt>${(f.L||LB)[3]}</dt><dd>${esc(f.pk)}</dd></div></div><div><dt>${(f.L||LB)[4]}</dt><dd>${esc(f.ojo)}</dd></div>${absFicha(f)}</dl></div>`).join(''):`<p class="muted">No hay fichas que coincidan con "${esc(fq)}".</p>`;
+  document.querySelectorAll('#flist [data-abs]').forEach(b=>b.onclick=()=>{av={drug:b.dataset.abs,seg:''};go('abs')});
   document.querySelectorAll('.drug > button').forEach(b=>b.onclick=()=>{
     const d=b.parentElement,dl=d.querySelector('dl'),open=dl.hidden;dl.hidden=!open;d.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
     if(open&&!st.fichas.includes(b.dataset.f)){st.fichas.push(b.dataset.f);if(st.fichas.length%5===0)addXp(5,'lectura');checkBadges();save()}
@@ -1741,7 +1747,7 @@ function renderPen(){
   const d=PEN.find(x=>x.n===pv.drug)||null,s=PSITES.find(x=>x.id===pv.site)||null;
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Consultor</span></div>
-  <div class="stack"><div class="stack" style="gap:10px"><h1 style="font-size:clamp(1.05rem,5.4vw,1.7rem);white-space:nowrap">Llegada al sitio de infección</h1><label for="psel" class="sr-only">Antimicrobiano</label><select id="psel" class="search psel-in"><option value="">${pv.drug?'Quitar selección':'Elige un antimicrobiano…'}</option>${[...new Set(PEN.map(x=>x.f))].map(f=>`<optgroup label="${esc(f)}">${PEN.filter(x=>x.f===f).map(x=>`<option value="${esc(x.n)}" ${x.n===pv.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="stack">${penSeg()}<div class="stack" style="gap:10px"><h1 style="font-size:clamp(1.05rem,5.4vw,1.7rem);white-space:nowrap">Llegada al sitio de infección</h1><label for="psel" class="sr-only">Antimicrobiano</label><select id="psel" class="search psel-in"><option value="">${pv.drug?'Quitar selección':'Elige un antimicrobiano…'}</option>${[...new Set(PEN.map(x=>x.f))].map(f=>`<optgroup label="${esc(f)}">${PEN.filter(x=>x.f===f).map(x=>`<option value="${esc(x.n)}" ${x.n===pv.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <div class="bodywrap">${bodySvg(d)}</div>
   <div class="row" style="gap:12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${[2,1,0].map(k=>`<span class="row" style="gap:5px">${dot(k)}${PLVL[k][0]}</span>`).join('')}<span class="row" style="gap:5px">${dot(null)}Sin datos firmes</span></div>
   
@@ -1768,6 +1774,140 @@ function renderPen(){
   T.querySelectorAll('[data-drow]').forEach(r=>r.onclick=()=>{pv.drug=r.dataset.drow;renderPen();document.getElementById('ptab').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 
+/* ================= DÓNDE SE ABSORBE (VÍA ORAL) ================= */
+const GSEG=[
+ {id:'est',n:'Estómago',s:'Est',c:'Aporta poca superficie de absorción, pero su pH decide si algunos comprimidos se disuelven. La rifampicina es la excepción que más importa: se disuelve mejor a pH 1–2 y se absorbe bien ahí. Itraconazol en cápsulas, posaconazol en suspensión y rilpivirina también necesitan acidez.',k:'Gastrectomía, manga gástrica o IBP: revisa los fármacos que dependen del ácido.',r:'Mariappan TT, Int J Tuberc Lung Dis 2003 (rata); fichas técnicas'},
+ {id:'duo',n:'Duodeno',s:'Duo',c:'Junto al yeyuno proximal es la zona con más superficie por centímetro: aquí se absorbe la mayor parte de los fármacos orales. También es donde calcio, hierro, magnesio y aluminio quelan quinolonas, tetraciclinas e inhibidores de integrasa.',k:'El bypass gástrico en Y de Roux lo excluye. Una sonda yeyunal también se lo salta.',r:'Ward N, J Gastrointest Surg 2010; Clin Pharmacokinet 2022;61:619–635'},
+ {id:'yey',n:'Yeyuno',s:'Yey',c:'Comparte con el duodeno la mayor parte de la absorción. El transportador PEPT1, que ingresa betalactámicos orales y valaciclovir, se expresa en el intestino delgado y casi nada en el colon.',k:'Si el paciente tiene sonda yeyunal, revisa si el fármaco necesita estómago o duodeno.',r:'Ward N, J Gastrointest Surg 2010; Barr WH, Clin Pharmacol Ther 1994'},
+ {id:'ile',n:'Íleon',s:'Íle',c:'Compensa parte de la absorción si falta el tramo proximal, pero para muchos fármacos rinde menos: ciprofloxacino liberado en el íleon alcanza ~23% del AUC de la solución oral. Raltegravir se describe como de absorción ileal.',k:'En intestino corto importa cuánto queda y qué tramo queda. Con dudas, vía IV o TDM.',r:'Harder S, Br J Clin Pharmacol 1990; Liverpool HIV 2025'},
+ {id:'col',n:'Colon',s:'Col',c:'Absorbe poco: amoxicilina no se absorbe y ciprofloxacino llega a 5–7%. Lo que no se absorbió antes llega aquí y altera la microbiota. Con vancomicina y fidaxomicina orales eso es justo lo que se busca en C. difficile.',k:'No cuentes con el colon para rescatar una dosis que pasó de largo.',r:'Barr WH, Clin Pharmacol Ther 1994; Harder S, Br J Clin Pharmacol 1990'}
+];
+const ALVL={'2':['Principal','var(--good)'],'1':['Menor','var(--gold)'],'0':['Casi no','var(--bad)'],'s':['Intestino delgado, tramo no precisado','url(#hs)'],'-':['Sin datos','var(--surface2)']};
+const AEV={h:'Estudio en humanos',a:'Estudio en animales',r:'Revisión o manual',i:'Tramo no documentado'};
+/* s: un carácter por tramo en el orden de GSEG (2 principal · 1 menor · 0 casi no · s intestino delgado sin precisar tramo · - sin datos)
+   ev: h humanos · a animal · r revisión/manual · i sin estudio por tramo: se asume intestino delgado, como la mayoría de los fármacos orales */
+const ABS=[
+ {n:'Isoniazida',g:'Tuberculosis',tb:1,s:'0222-',ev:'a',al:'En ayunas: la comida baja el Cmáx.',x:'Es una base débil: en el estómago está protonada y casi no pasa. Se absorbe bien en los tres tramos del intestino delgado. Hay un caso con niveles bajos tras cirugía con exclusión gástrica: conviene TDM.',r:'Mariappan TT, Int J Tuberc Lung Dis 2003 (rata); Becker C, J Pharm Sci 2007; Mediterr J Hematol Infect Dis 2012'},
+ {n:'Rifampicina',g:'Tuberculosis',tb:1,s:'2211-',ev:'a',al:'En ayunas, 1 h antes o 2 h después de comer.',x:'Se absorbe en estómago y duodeno: se disuelve mejor a pH 1–2. Hacia el yeyuno y el íleon la permeabilidad baja y hay eflujo. En medio ácido, la isoniazida acelera su degradación: por eso importa la calidad del comprimido combinado.',r:'Mariappan TT, Int J Tuberc Lung Dis 2003 y Mol Pharm 2004 (rata)'},
+ {n:'Pirazinamida',g:'Tuberculosis',tb:1,s:'-sss-',ev:'r',al:'Con o sin comida.',x:'Absorción preferente en intestino delgado y casi completa. No hay estudios de permeabilidad por tramo. Es la que menos falla: niveles bajos en 1% de los pacientes de una cohorte de Botsuana.',r:'Lancet Microbe 2022; Becker C, J Pharm Sci 2008; Clin Infect Dis 2005;41:461'},
+ {n:'Etambutol',g:'Tuberculosis',tb:1,s:'-sss-',ev:'r',al:'Con o sin comida. Separar de antiácidos con aluminio.',x:'Absorción preferente en intestino delgado, sin estudios por tramo. Es la de absorción más lenta: retraso frecuente y niveles bajos en 41% de una cohorte de Botsuana.',r:'Lancet Microbe 2022; Becker C, J Pharm Sci 2008; Clin Infect Dis 2005;41:461'},
+ {n:'Rifapentina',g:'Tuberculosis',tb:1,s:'-sss-',ev:'i',al:'Con comida: aumenta la exposición (al revés que rifampicina).',x:'No extrapoles la absorción gástrica de rifampicina: no hay estudio por tramo revisado.',r:'Ficha técnica'},
+ {n:'Rifabutina',g:'Tuberculosis',tb:1,s:'-sss-',ev:'i',f:'~20%',al:'Con o sin comida.',x:'Sin estudio por tramo.',r:'Ficha técnica'},
+ {n:'Bedaquilina',g:'Tuberculosis',tb:1,s:'-sss-',ev:'i',al:'Siempre con comida: la exposición sube de forma marcada.',x:'Muy lipofílica y de absorción lenta (Tmáx 4–5 h). Lo que manda es la comida, no un tramo conocido.',r:'McLeay SC, 2014; Front Pharmacol 2026'},
+ {n:'Pretomanid',g:'Tuberculosis',tb:1,s:'-sss-',ev:'i',f:'~50–60%',al:'Con comida.',x:'Poco soluble: absorción saturable, limitada por la disolución.',r:'Revisión de fármacos para TB MDR, PMC11345926 (2024)'},
+ {n:'Clofazimina',g:'Tuberculosis',tb:1,s:'-sss-',ev:'i',f:'45–62%',al:'Con comida: la comida grasa la aumenta ~45%.',x:'Tmáx de 6–12 h. Los antiácidos y el jugo de naranja la reducen.',r:'PMC10809401 (2024); medRxiv 2025 (preprint)'},
+
+ {n:'Amoxicilina',g:'Antibacterianos',s:'-2210',ev:'h',al:'Con o sin comida.',x:'Se absorbe bien en duodeno y yeyuno, menos en íleon y nada en colon. Es saturable: rinde más repartida en varias dosis que en una muy alta.',r:'Barr WH, Clin Pharmacol Ther 1994'},
+ {n:'Cefalexina',g:'Antibacterianos',s:'-sss-',ev:'r',al:'Con o sin comida.',x:'Usa el transportador PEPT1, presente en el intestino delgado. Absorción reducida en niños con intestino corto.',r:'Ward N, J Gastrointest Surg 2010; Posada MM, 2013 (ratón, cefadroxilo)'},
+ {n:'Ciprofloxacino',g:'Antibacterianos',s:'-2110',ev:'h',f:'~70–80%',al:'Separar de lácteos, calcio, hierro, magnesio y aluminio.',x:'AUC frente a la solución oral según dónde se libera: yeyuno 37%, íleon 23%, colon 5–7%. Liberado en el estómago llega a 140%, probablemente porque recorre todo el duodeno. Por sonda yeyunal se pierde el mejor tramo.',r:'Harder S, Br J Clin Pharmacol 1990 (4 voluntarios)'},
+ {n:'Levofloxacino',g:'Antibacterianos',tb:1,s:'-sss-',ev:'i',f:'~99%',al:'Con o sin comida. Separar de cationes.',x:'Tramo no documentado. Por sonda yeyunal: dosis alta y vigilar respuesta, u otra opción.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes'},
+ {n:'Moxifloxacino',g:'Antibacterianos',tb:1,s:'-sss-',ev:'i',f:'~90%',al:'Con o sin comida. Separar de cationes.',x:'Tras bypass en Y de Roux, la exposición oral fue equivalente a la IV: sugiere que no depende solo del duodeno.',r:'Revisión sistemática de antibióticos orales y cirugía bariátrica, 2020'},
+ {n:'Linezolid',g:'Antibacterianos',tb:1,s:'1sss-',ev:'r',f:'~100%',al:'Con o sin comida.',x:'Empieza en el estómago, pero ocurre sobre todo en el intestino delgado. Directo al yeyuno podría ser incompleta: considera TDM. Tras bypass gástrico no parece afectarse.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes; revisión sistemática 2020'},
+ {n:'Doxiciclina',g:'Antibacterianos',s:'-2---',ev:'r',f:'>90%',al:'Tolera comida. Separar de calcio, hierro y antiácidos.',x:'El máximo de absorción sería en el duodeno. Por sonda yeyunal puede bajar la biodisponibilidad.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes'},
+ {n:'Minociclina',g:'Antibacterianos',s:'-sss-',ev:'i',f:'~95%',al:'Tolera comida. Separar de cationes.',x:'Como clase, las tetraciclinas se absorben sobre todo en el intestino delgado proximal. Sin estudio propio por tramo.',r:'Agwuh KN, J Antimicrob Chemother 2006'},
+ {n:'Azitromicina',g:'Antibacterianos',tb:1,s:'-222-',ev:'h',f:'~37%',al:'Comprimidos: con o sin comida.',x:'Instilada en el duodeno o en la zona ileocecal mantuvo la misma biodisponibilidad que por boca. Se absorbe a lo largo de todo el intestino delgado; en íleon, más lento.',r:'Voluntarios sanos, patente US 6.068.859'},
+ {n:'Claritromicina',g:'Antibacterianos',tb:1,s:'-sss-',ev:'i',f:'~50%',al:'Liberación inmediata: con o sin comida.',x:'Sin estudio por tramo. Los macrólidos tienen absorción impredecible tras cirugía bariátrica.',r:'Revisión sistemática de antibióticos orales y cirugía bariátrica, 2020'},
+ {n:'Clindamicina',g:'Antibacterianos',s:'-sss-',ev:'r',f:'~90%',al:'Con o sin comida, con un vaso lleno de agua.',x:'Alta absorción en intestino delgado, sin tramo precisado.',r:'Revisión de antibióticos y microbiota, PMC6026851 (2017)'},
+ {n:'Metronidazol',g:'Antibacterianos',s:'-sss-',ev:'r',f:'~100%',al:'Con o sin comida.',x:'Se absorbe casi por completo en el intestino delgado: al colon llega muy poco desde el lumen.',r:'Revisión de antibióticos y microbiota, PMC6026851 (2017)'},
+ {n:'Cotrimoxazol (TMP-SMX)',g:'Antibacterianos',s:'-sss-',ev:'i',f:'~90–100%',al:'Con o sin comida.',x:'Tramo no documentado. Absorción reducida en niños con intestino corto.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes; Ward N, J Gastrointest Surg 2010'},
+ {n:'Nitrofurantoína',g:'Antibacterianos',s:'-22--',ev:'r',f:'~90%',al:'Con comida: mejora absorción y tolerancia.',x:'Intestino delgado proximal. La forma macrocristalina se absorbe más lento y da menos náuseas.',r:'Antibiotics (Basel) 2014;3:39'},
+ {n:'Fosfomicina trometamol',g:'Antibacterianos',s:'-sss-',ev:'r',f:'<50%',al:'Idealmente en ayunas.',x:'Absorción parcial en intestino delgado, en parte por el transportador de fosfato.',r:'Ishizawa T, J Pharmacobiodyn 1992; revisión de la Universidad de Leiden'},
+ {n:'Gepotidacina',g:'Antibacterianos',s:'-sss-',ev:'i',al:'Después de comer (tolerancia).',x:'Sin estudio por tramo.',r:'Ficha técnica'},
+ {n:'Pivmecilinam',g:'Antibacterianos',s:'-sss-',ev:'i',al:'Con o sin comida.',x:'Profármaco: el mecilinam solo casi no se absorbe por boca. Sin estudio por tramo.',r:'Ficha técnica'},
+ {n:'Sulopenem etzadroxilo',g:'Antibacterianos',s:'-sss-',ev:'i',al:'Con comida.',x:'Profármaco oral. Sin estudio por tramo.',r:'Ficha técnica'},
+ {n:'Vancomicina oral',g:'Acción local en el lumen',s:'00000',ev:'r',f:'Casi nula',al:'Con o sin comida.',x:'No se absorbe: actúa en el lumen del colon. Solo sirve para C. difficile. Con colitis grave y falla renal puede absorberse algo.',r:'Ficha técnica'},
+ {n:'Fidaxomicina',g:'Acción local en el lumen',s:'00000',ev:'r',f:'Mínima',al:'Con o sin comida.',x:'Absorción sistémica mínima: actúa en el colon.',r:'Ficha técnica'},
+
+ {n:'Fluconazol',g:'Antifúngicos',s:'-sss-',ev:'i',f:'>90%',al:'Con o sin comida. No depende del pH.',x:'Tramo no documentado.',r:'Drug Healthc Patient Saf 2010'},
+ {n:'Voriconazol',g:'Antifúngicos',s:'-sss-',ev:'i',f:'~96%',al:'En ayunas: la comida grasa baja el AUC ~24%. No depende del pH.',x:'Tramo no documentado. El TDM resuelve la duda con sonda o cirugía digestiva.',r:'Ficha técnica'},
+ {n:'Posaconazol',g:'Antifúngicos',s:'-sss-',ev:'r',al:'Tabletas LR: con comida de preferencia. Suspensión: comida grasa y pH ácido.',x:'La tableta de liberación retardada se salta el estómago y libera en el intestino. La suspensión se disuelve en el ácido y precipita al pasar al intestino: por eso es errática. No son intercambiables.',r:'J Pharm Sci 2016 (voluntarios sanos); Drugs 2020'},
+ {n:'Itraconazol',g:'Antifúngicos',s:'-sss-',ev:'i',f:'~55% (cápsulas)',al:'Cápsulas: con comida y ácido. Solución: en ayunas.',x:'El estómago disuelve la cápsula, pero el tramo de absorción no está documentado. Sin datos por sonda yeyunal.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes'},
+ {n:'Isavuconazol',g:'Antifúngicos',s:'-sss-',ev:'i',f:'~98%',al:'Con o sin comida. No depende del pH.',x:'Tramo no documentado.',r:'Ficha técnica'},
+ {n:'Flucitosina',g:'Antifúngicos',s:'-sss-',ev:'i',f:'>80%',al:'Con o sin comida.',x:'Tramo no documentado.',r:'PMC1592689 (2006)'},
+
+ {n:'Aciclovir',g:'Antivirales',s:'-sss-',ev:'i',f:'~10–20%',al:'Con o sin comida.',x:'Absorción baja y saturable: por eso son 5 tomas al día. Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Valaciclovir',g:'Antivirales',s:'-2210',ev:'a',f:'~54%',al:'Con o sin comida.',x:'Entra por PEPT1. En ratón: duodeno 42% de la dosis, yeyuno 24%, íleon 3%, colon 1%.',r:'Modelo en ratón, PMC5645239 (2017)'},
+ {n:'Valganciclovir',g:'Antivirales',s:'-sss-',ev:'r',f:'~60%',al:'Siempre con comida.',x:'Sustrato de PEPT1, transportador del intestino delgado.',r:'Yang B, Drug Metab Dispos 2013'},
+ {n:'Letermovir',g:'Antivirales',s:'-sss-',ev:'i',al:'Con o sin comida.',x:'Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Maribavir',g:'Antivirales',s:'-sss-',ev:'i',al:'Con o sin comida.',x:'Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Oseltamivir',g:'Antivirales',s:'-sss-',ev:'i',f:'~75%',al:'Con o sin comida; con comida se tolera mejor.',x:'Profármaco que se activa en el hígado. Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Baloxavir',g:'Antivirales',s:'-sss-',ev:'i',al:'Separar de lácteos y cationes.',x:'Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Nirmatrelvir/ritonavir',g:'Antivirales',s:'-sss-',ev:'i',al:'Con o sin comida.',x:'Tramo no verificado.',r:'Ficha técnica'},
+
+ {n:'Dolutegravir',g:'TARV',s:'-22--',ev:'r',al:'Con o sin comida. Cationes: 2 h antes o 6 h después.',x:'Intestino delgado proximal, según el fabricante.',r:'Liverpool HIV 2025; Cimino C, J Clin Pharm Ther 2018'},
+ {n:'Bictegravir',g:'TARV',s:'-sss-',ev:'i',al:'Con o sin comida. Separar de cationes.',x:'Liverpool lo informa como sitio desconocido.',r:'Liverpool HIV 2025'},
+ {n:'Raltegravir',g:'TARV',s:'---2-',ev:'r',al:'Separar de cationes.',x:'Descrito como de absorción ileal: en teoría, menos sensible al bypass gástrico.',r:'Liverpool HIV 2025'},
+ {n:'Abacavir',g:'TARV',s:'-2---',ev:'r',f:'~83%',al:'Con o sin comida.',x:'Duodeno.',r:'Liverpool HIV 2025; Cimino C, J Clin Pharm Ther 2018'},
+ {n:'Lamivudina',g:'TARV',s:'-22--',ev:'r',f:'~86%',al:'Con o sin comida.',x:'Duodeno y yeyuno.',r:'Liverpool HIV 2025; Cimino C, J Clin Pharm Ther 2018'},
+ {n:'Emtricitabina',g:'TARV',s:'-2---',ev:'r',f:'~93%',al:'Con o sin comida.',x:'Probablemente duodeno.',r:'Liverpool HIV 2025'},
+ {n:'Tenofovir disoproxilo (TDF)',g:'TARV',s:'-2---',ev:'r',f:'~25% en ayunas',al:'Con comida sube ~40%.',x:'Probablemente duodeno. Tras cirugía digestiva, dar con comida.',r:'Liverpool HIV 2025'},
+ {n:'Tenofovir alafenamida (TAF)',g:'TARV',s:'-sss-',ev:'i',al:'Según el coformulado.',x:'Tramo no verificado.',r:'Ficha técnica'},
+ {n:'Darunavir',g:'TARV',s:'-sss-',ev:'r',al:'Siempre con comida: en ayunas baja ~30%.',x:'Intestino delgado, sin tramo precisado.',r:'Liverpool HIV 2025'},
+ {n:'Efavirenz',g:'TARV',s:'-sss-',ev:'i',al:'En ayunas, al acostarse.',x:'Tramo no documentado.',r:'White R y Bradnam V, Handbook of Drug Administration via Enteral Feeding Tubes'},
+ {n:'Rilpivirina oral',g:'TARV',s:'-sss-',ev:'i',al:'Con comida (en ayunas baja ~40%). Contraindicada con IBP.',x:'Sitio desconocido, pero necesita ácido gástrico para disolverse.',r:'Liverpool HIV 2025'},
+ {n:'Lenacapavir (carga oral)',g:'TARV',s:'-sss-',ev:'i',al:'Con o sin comida.',x:'Solo la carga es oral; la mantención es subcutánea. Tramo no verificado.',r:'Ficha técnica'}
+];
+/* ficha → fármaco(s) de ABS */
+const AMAP={'Vancomicina':['Vancomicina oral'],'TMP-SMX':['Cotrimoxazol (TMP-SMX)'],'Sulopenem-probenecid':['Sulopenem etzadroxilo'],'Isoniazida (H)':['Isoniazida'],'Rifampicina (R)':['Rifampicina'],'Pirazinamida (Z)':['Pirazinamida'],'Etambutol (E)':['Etambutol'],'HRZE combinado':['Rifampicina','Isoniazida','Pirazinamida','Etambutol'],'Moxifloxacino / levofloxacino (TB)':['Moxifloxacino','Levofloxacino'],'Azitromicina / claritromicina (MNT)':['Azitromicina','Claritromicina'],'Bictegravir/FTC/TAF':['Bictegravir','Emtricitabina','Tenofovir alafenamida (TAF)'],'Dolutegravir/lamivudina':['Dolutegravir','Lamivudina'],'TDF/FTC y TAF/FTC':['Tenofovir disoproxilo (TDF)','Tenofovir alafenamida (TAF)','Emtricitabina'],'Abacavir/3TC/dolutegravir':['Abacavir','Lamivudina','Dolutegravir'],'Darunavir/cobicistat':['Darunavir'],'Lenacapavir':['Lenacapavir (carga oral)']};
+const absOf=f=>{if(['pkpd','trial','sx','idsa'].includes(f.g))return[];return (AMAP[f.n]||[f.n]).map(n=>ABS.find(a=>a.n===n)).filter(Boolean)};
+const alv=(a,k)=>a.s[GSEG.findIndex(g=>g.id===k)];
+const abg=c=>c==='s'?'repeating-linear-gradient(45deg,var(--good) 0 3px,var(--good-soft) 3px 7px)':ALVL[c][1];
+function absText(a){
+  if(a.s==='00000')return 'No se absorbe: acción local';
+  const nm=c=>GSEG.filter((g,i)=>a.s[i]===c).map(g=>g.n.toLowerCase());
+  const j=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];
+  const m=nm('2'),s=nm('s'),l=nm('1');
+  let t=m.length?j(m):s.length?'intestino delgado (tramo no precisado)':'';
+  if(l.length)t+='; menos en '+j(l);
+  const z=nm('0');if(z.length)t+='; casi no en '+j(z);
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function gstrip(a){return `<div class="gstrip" role="img" aria-label="${esc(absText(a))}">${GSEG.map((g,i)=>`<span><i style="background:${abg(a.s[i])}"></i>${g.s}</span>`).join('')}</div>`}
+function absFicha(f){const l=absOf(f);if(!l.length)return '';
+  return `<div><dt>Dónde se absorbe (vía oral)</dt><dd class="stack" style="gap:12px">${l.map(a=>`<div>${l.length>1||a.n!==f.n?`<b>${esc(a.n)}</b><br>`:''}${esc(absText(a))}${gstrip(a)}<small class="muted">${esc(a.al)}</small><br><button class="glink" data-abs="${esc(a.n)}">Ver en el mapa</button></div>`).join('')}</dd></div>`}
+let av={drug:'',seg:''};
+function penSeg(){return `<div class="seg" role="tablist" aria-label="Consultor"><button role="tab" data-go="pen" aria-selected="${view==='pen'}">Sitio de infección</button><button role="tab" data-go="abs" aria-selected="${view==='abs'}">Absorción oral</button></div>`}
+function gutSvg(d){
+  const fill=k=>{if(!d)return 'var(--violet-soft)';return ALVL[alv(d,k)][1]};
+  const edge=k=>av.seg===k?'var(--safranin)':d?'var(--muted)':'var(--violet)';
+  const tube=(k,p,w)=>`<path d="${p}" fill="none" stroke="${edge(k)}" stroke-width="${w+(av.seg===k?6:3)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="var(--surface)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${fill(k)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const org=(k,shape,lx,ly,ox,oy,an)=>{const lb=GSEG.find(g=>g.id===k).n;return `<g class="org" data-gseg="${k}" role="button" tabindex="0" aria-pressed="${av.seg===k}" aria-label="${lb}${d?': '+ALVL[alv(d,k)][0]:''}">${shape}<line x1="${an==='start'?lx+lb.length*6.8+8:lx-lb.length*6.8-8}" y1="${ly-4}" x2="${ox}" y2="${oy}" stroke="var(--muted)" stroke-width="1"/><text x="${lx}" y="${ly}" text-anchor="${an}" class="olbl ${av.seg===k?'on':''}">${lb}</text></g>`};
+  return `<svg viewBox="0 0 320 400" class="bodysvg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="hs" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--good-soft)"/><rect width="3" height="7" fill="var(--good)"/></pattern></defs>
+  <path d="M176 4 L181 40" stroke="var(--line)" stroke-width="14" fill="none" stroke-linecap="round"/>
+  ${org('yey',tube('yey','M168 150 L172 206 Q176 218 204 216 Q220 216 218 226 Q214 236 150 234 Q132 236 134 246 Q138 256 196 254 Q216 255 214 264',13),312,240,221,236,'end')}
+  ${org('ile',tube('ile','M214 264 Q212 275 196 274 Q160 270 120 274 Q104 280 112 290 Q126 296 196 294 Q212 298 204 308 Q190 316 130 314 L96 314',13),8,296,107,284,'start')}
+  ${org('duo',tube('duo','M148 98 Q116 96 116 124 Q116 151 144 151 L166 150',14),8,128,108,124,'start')}
+  ${org('col',tube('col','M84 326 L84 204 Q84 182 104 186 Q160 200 218 184 Q240 180 240 202 L240 312 Q240 346 206 346 Q166 346 164 384',18),8,222,74,220,'start')}
+  ${org('est',`<path d="M173 34 Q178 24 190 26 Q234 16 238 64 Q240 106 198 113 Q168 117 149 106 L150 90 Q178 94 186 80 Q190 64 173 34 Z" fill="${fill('est')}" stroke="${edge('est')}" stroke-width="${av.seg==='est'?3:1.5}"/>`,312,62,238,62,'end')}
+  </svg>`;
+}
+function absTable(ds){return `<table class="ptable"><thead><tr><th>Fármaco</th><th>Dónde se absorbe</th></tr></thead><tbody>${ds.map(a=>`<tr data-adrow="${esc(a.n)}"><td><b>${esc(a.n)}</b></td><td style="white-space:normal">${esc(absText(a))}${gstrip(a)}<small class="muted">${esc(a.al)}</small></td></tr>`).join('')}</tbody></table>`}
+function renderAbs(){
+  const d=ABS.find(x=>x.n===av.drug)||null,s=GSEG.find(x=>x.id===av.seg)||null;
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Consultor</span></div>
+  <div class="stack">${penSeg()}<div class="stack" style="gap:10px"><h1>¿Dónde se absorbe?</h1><label for="asel" class="sr-only">Fármaco oral</label><select id="asel" class="search psel-in"><option value="">${d?'Quitar selección':'Elige un fármaco oral…'}</option>${[...new Set(ABS.map(x=>x.g))].map(g=>`<optgroup label="${esc(g)}">${ABS.filter(x=>x.g===g).map(x=>`<option value="${esc(x.n)}" ${x.n===av.drug?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="bodywrap">${gutSvg(d)}</div>
+  <div class="row" style="gap:6px 12px;flex-wrap:wrap;font-size:.78rem;justify-content:center">${['2','1','0','s','-'].map(k=>`<span class="row" style="gap:5px"><span class="pdot" style="margin:0;border:1px solid var(--line);background:${abg(k)}"></span>${ALVL[k][0]}</span>`).join('')}</div>
+  <div id="atab" class="stack"></div>
+  <p class="foot">El tramo exacto está estudiado en humanos para pocos fármacos. Rayado significa intestino delgado sin tramo precisado. Biodisponibilidad aproximada en adultos. Verifica con la ficha técnica y usa TDM si hay cirugía digestiva, sonda o malabsorción.</p></div>`;
+  const sel=document.getElementById('asel');sel.onchange=()=>{av.drug=sel.value;renderAbs()};
+  $app.querySelectorAll('[data-gseg]').forEach(g=>{const f=()=>{av.seg=av.seg===g.dataset.gseg?'':g.dataset.gseg;renderAbs()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+  let h='';
+  if(d)h+=`<div class="res"><div class="big"><span class="eyebrow">${esc(d.g)}</span><b>${esc(d.n)}</b><small>${esc(absText(d))}</small></div>${gstrip(d)}
+    <dl class="kv"><div><dt>Biodisponibilidad oral</dt><dd>${esc(d.f||'Sin cifra')}</dd></div><div><dt>Respaldo del tramo</dt><dd>${AEV[d.ev]}</dd></div></dl>
+    <div><span class="eyebrow">Comida e interacciones</span><p>${esc(d.al)}</p></div><p>${esc(d.x)}</p><p class="ref">${esc(d.r)}</p></div>`;
+  if(s)h+=`<div class="explain"><h3>${esc(s.n)}</h3><p>${esc(s.c)}</p><p style="margin-top:8px"><b>En la práctica:</b> ${esc(s.k)}</p><p class="ref">${esc(s.r)}</p></div>`;
+  if(s&&!d){
+    const pick=c=>ABS.filter(a=>alv(a,s.id)===c),m=pick('2').concat(pick('1')),p=pick('s'),z=pick('0');
+    if(m.length)h+=`<h2>Se absorben aquí</h2>${absTable(m)}`;
+    if(z.length)h+=`<h2>Casi no se absorben aquí</h2>${absTable(z)}`;
+    if(p.length)h+=`<details class="drug"><summary style="padding:14px 16px;font-weight:700;cursor:pointer">Intestino delgado sin tramo precisado (${p.length})</summary>${absTable(p)}</details>`;
+  }
+  if(!s&&!d)h+=`<h2>Tuberculosis y micobacterias</h2>${absTable(ABS.filter(a=>a.tb))}<p class="muted" style="font-size:.85rem">Toca un fármaco para ver el detalle, o un tramo del dibujo para ver qué se absorbe ahí.</p>`;
+  const T=document.getElementById('atab');T.innerHTML=h;
+  T.querySelectorAll('[data-adrow]').forEach(r=>r.onclick=()=>{av={drug:r.dataset.adrow,seg:''};renderAbs();window.scrollTo(0,0)});
+}
+
 function render(){
   renderTabs();
   if(view==='home')renderHome();
@@ -1780,6 +1920,7 @@ function render(){
   else if(view==='match')renderMatch();
   else if(view==='calc')renderCalc();
   else if(view==='pen')renderPen();
+  else if(view==='abs')renderAbs();
 }
 render();
 </script>
