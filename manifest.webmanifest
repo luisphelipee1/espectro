@@ -1,7 +1,7 @@
 {
   "name": "Espectro ID Pharm",
   "short_name": "Espectro",
-  "description": "Entrena farmacia en infectología: quiz, casos clínicos, fichas y antibiogramas.",
+  "description": "La app para aprender infectología y antimicrobianos.",
   "lang": "es-CL",
   "start_url": "./",
   "scope": "./",

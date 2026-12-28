@@ -279,12 +279,25 @@ p{margin:0}
 .aerr{color:var(--bad);background:var(--bad-soft);border-radius:10px;padding:10px 12px;font-size:.88rem;margin:0 0 12px}
 .uchip{background:var(--surface);border:1px solid var(--line);color:var(--violet);font-weight:800;cursor:pointer;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:.85rem;text-transform:uppercase}
 .ulist{display:flex;flex-direction:column;gap:8px}
-.urow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit}
+.urow{display:grid;grid-template-columns:20px 38px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit}
 .urow .un{color:var(--muted);font-size:.8rem}.urow small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}.urow .us{text-align:right}
 .trow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:.88rem}.tbar{grid-column:1/-1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}.tbar i{display:block;height:100%}
 .wq{border-top:1px solid var(--line);padding:8px 0}.wq p{margin:4px 0}
 .lr{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:start;font-size:.84rem;padding:6px 0;border-top:1px solid var(--line)}
 .okd,.nod{width:10px;height:10px;border-radius:50%;margin-top:4px}.okd{background:var(--good)}.nod{background:var(--bad)}
+.uchip.av{background:none;border:none;width:36px;height:36px;padding:0;overflow:hidden;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+.avbig{display:flex;align-items:center;gap:16px}.avbig svg{border-radius:50%;box-shadow:0 0 0 3px var(--violet-soft)}
+.avsec h3{margin:6px 0 8px;font-size:1rem}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.avpick{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 6px;color:var(--ink);font:inherit;font-size:.76rem;font-weight:700}
+.avpick svg{border-radius:50%}
+.avpick.on{border-color:var(--violet);background:var(--violet-soft)}
+.avpick.locked svg{filter:grayscale(1) brightness(.55) blur(.6px);opacity:.55}
+.avpick.locked span{color:var(--muted)}
+.avpick .lock{position:absolute;top:30px;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:1.1rem;color:#fff}
+.avpick .lock svg{width:20px;height:20px;filter:none;opacity:1}
+.meav{display:flex;align-items:center;gap:14px}.meav svg{border-radius:50%}
+.urow .uav svg{border-radius:50%}
 </style>
 
 <div class="app" id="app"></div>
@@ -1751,7 +1764,7 @@ function addXp(n,label){
   toast('+'+n+' XP'+(label?' · '+label:''));
   checkBadges();save();
   const after=rankOf(st.xp);
-  if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',RANKS[after][1],'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'),700);
+  if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',RANKS[after][1],'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'+(newAvatarsAt(after).length?' Desbloqueaste fotos de perfil nuevas: '+newAvatarsAt(after).map(a=>a.n).join(' y ')+'.':'')),700);
 }
 function record(ok,id){
   st.answered++;
@@ -1793,7 +1806,7 @@ function renderTabs(){
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 function go(v){view=v;render();window.scrollTo(0,0)}
-function topbar(){return `<div class="topbar"><div class="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips"><span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span>${me?`<button class="uchip" aria-label="Mi cuenta: ${esc(me.username)}">${esc(me.username[0])}</button>`:''}</div></div>`}
+function topbar(){return `<div class="topbar"><div class="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips"><span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span>${me?`<button class="uchip av" aria-label="Mi cuenta: ${esc(me.username)}">${avSvg(myAv(),36)}</button>`:''}</div></div>`}
 
 /* ================= INICIO ================= */
 function renderHome(){
@@ -2441,6 +2454,42 @@ function renderStats(){
   });
 }
 
+const LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(0,0,0,.35)"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+/* ================= FOTOS DE PERFIL ================= */
+const OL='#2b2140';
+const avFace=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-4" cy="-1" r="1.9" fill="${OL}"/><circle cx="4" cy="-1" r="1.9" fill="${OL}"/><circle cx="-3.4" cy="-1.7" r=".6" fill="#fff"/><circle cx="4.6" cy="-1.7" r=".6" fill="#fff"/><path d="M-2.6 2.6q2.6 2.4 5.2 0" fill="none" stroke="${OL}" stroke-width="1.4" stroke-linecap="round"/><circle cx="-6.6" cy="2" r="1.4" fill="#ff8fa8" opacity=".55"/><circle cx="6.6" cy="2" r="1.4" fill="#ff8fa8" opacity=".55"/></g>`;
+const AVATARS=[
+ {id:'stafi',n:'Estafilococo',r:0,bg:'#fff3d6',d:`${[[22,24],[40,22],[18,40],[44,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#f5c04a" stroke="${OL}" stroke-width="2"/>`).join('')}<circle cx="31" cy="33" r="12" fill="#f9cf5e" stroke="${OL}" stroke-width="2"/>${avFace(31,33)}`},
+ {id:'estrepto',n:'Estreptococo',r:0,bg:'#efe6fb',d:`${[[12,48],[22,39],[42,23],[52,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#a47ae0" stroke="${OL}" stroke-width="2"/>`).join('')}<circle cx="32" cy="31" r="11" fill="#b58cf0" stroke="${OL}" stroke-width="2"/>${avFace(32,31,.9)}`},
+ {id:'ecoli',n:'E. coli',r:0,bg:'#ffe5ec',d:`<path d="M10 22q-5-5 0-9M10 42q-6 4-2 10M54 22q5-5 1-10M54 42q6 4 2 10" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round"/><rect x="10" y="20" width="44" height="24" rx="12" fill="#ef7f9c" stroke="${OL}" stroke-width="2"/>${avFace(32,32)}`},
+ {id:'candida',n:'Levadura',r:0,bg:'#fdf4dc',d:`<ellipse cx="46" cy="20" rx="8" ry="7" fill="#f3e0a6" stroke="${OL}" stroke-width="2"/><ellipse cx="29" cy="36" rx="17" ry="15" fill="#f7e9bd" stroke="${OL}" stroke-width="2"/>${avFace(29,36)}`},
+ {id:'petri',n:'Placa de Petri',r:1,bg:'#e3f4f3',d:`<circle cx="32" cy="32" r="23" fill="#fbfdfd" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="32" r="19" fill="#f4e7c4" stroke="${OL}" stroke-width="1" opacity=".9"/><circle cx="22" cy="24" r="4" fill="#e8a33c"/><circle cx="41" cy="22" r="3" fill="#d0456a"/><circle cx="43" cy="40" r="4.5" fill="#5b8fd6"/><circle cx="21" cy="41" r="2.5" fill="#5aa469"/>${avFace(32,33,.8)}`},
+ {id:'fago',n:'Bacteriófago',r:1,bg:'#e4effb',d:`<path d="M32 36v12M32 48l-10 8M32 48l10 8M32 48l-6 9M32 48l6 9" stroke="${OL}" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="28" y="34" width="8" height="12" rx="2" fill="#9fb8e8" stroke="${OL}" stroke-width="2"/><path d="M32 6l15 9v17l-15 9-15-9V15z" fill="#7aa2e3" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>${avFace(32,22,.85)}`},
+ {id:'trepo',n:'Espiroqueta',r:2,bg:'#dff5ef',d:`<path d="M6 34q4-10 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M6 34q4-10 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#3fb9a0" stroke-width="4.5" stroke-linecap="round"/><circle cx="54" cy="30" r="8" fill="#56cdb3" stroke="${OL}" stroke-width="2"/>${avFace(54,30,.65)}`},
+ {id:'myco',n:'Micobacteria',r:2,bg:'#fde3ea',d:`<rect x="12" y="16" width="34" height="11" rx="5.5" transform="rotate(-18 29 21)" fill="#e2557b" stroke="${OL}" stroke-width="2"/><rect x="14" y="32" width="40" height="15" rx="7.5" transform="rotate(8 34 40)" fill="#ec6a8d" stroke="${OL}" stroke-width="2"/>${avFace(34,40,.85)}`},
+ {id:'asper',n:'Aspergillus',r:3,bg:'#e5f4e3',d:`<path d="M32 60V34" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M32 60V34" stroke="#8cc68a" stroke-width="3" stroke-linecap="round"/>${Array.from({length:9},(_,i)=>{const a=Math.PI*(1.05+i*0.11);return `<circle cx="${(32+19*Math.cos(a)).toFixed(1)}" cy="${(26+19*Math.sin(a)).toFixed(1)}" r="3.6" fill="#4f9a57" stroke="${OL}" stroke-width="1.2"/>`}).join('')}<circle cx="32" cy="26" r="12" fill="#7fc07f" stroke="${OL}" stroke-width="2"/>${avFace(32,26,.85)}`},
+ {id:'neumo',n:'Neumococo',r:3,bg:'#e8f0fb',d:`<ellipse cx="32" cy="32" rx="27" ry="19" fill="none" stroke="#8aa8d8" stroke-width="2" stroke-dasharray="4 3"/><ellipse cx="21" cy="32" rx="11" ry="8.5" fill="#6c8fd0" stroke="${OL}" stroke-width="2"/><ellipse cx="43" cy="32" rx="11" ry="8.5" fill="#7d9edb" stroke="${OL}" stroke-width="2"/>${avFace(21,32,.65)}${avFace(43,32,.65)}`},
+ {id:'virus',n:'Virus',r:4,bg:'#fde6e1',d:`${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);return `<path d="M${(32+15*c).toFixed(1)} ${(32+15*s).toFixed(1)}L${(32+23*c).toFixed(1)} ${(32+23*s).toFixed(1)}" stroke="${OL}" stroke-width="2"/><circle cx="${(32+24*c).toFixed(1)}" cy="${(32+24*s).toFixed(1)}" r="3.4" fill="#f08a6e" stroke="${OL}" stroke-width="1.5"/>`}).join('')}<circle cx="32" cy="32" r="16" fill="#ee7559" stroke="${OL}" stroke-width="2"/>${avFace(32,32)}`},
+ {id:'ameba',n:'Ameba',r:4,bg:'#e2f1fb',d:`<path d="M14 30c-4-12 10-20 18-14 6-9 22-4 18 8 10 4 6 20-4 18-2 10-18 10-20 2-10 4-18-6-12-14z" fill="#8dc9ee" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="40" cy="42" r="4" fill="#5aa7d8" opacity=".7"/>${avFace(30,31)}`},
+ {id:'micro',n:'Microscopio',r:5,bg:'#ecebf3',d:`<path d="M16 56h34" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M26 56c-2-10 2-18 12-20" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><rect x="31" y="8" width="11" height="26" rx="3" transform="rotate(-25 36 21)" fill="#6a5a9a" stroke="${OL}" stroke-width="2"/><path d="M22 44h20" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="46" r="7" fill="#d9d4ee" stroke="${OL}" stroke-width="2"/>${avFace(42,46,.55)}`},
+ {id:'tardi',n:'Tardígrado',r:5,bg:'#f6e9f0',d:`${[18,28,38,48].map(x=>`<path d="M${x} 44v8" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M10 36c0-12 10-18 24-18s22 6 22 18-10 12-22 12-24 0-24-12z" fill="#e6b9cc" stroke="${OL}" stroke-width="2"/><path d="M24 22v24M34 20v28M44 22v24" stroke="${OL}" stroke-width="1" opacity=".35"/><circle cx="54" cy="33" r="6" fill="#efc7d7" stroke="${OL}" stroke-width="2"/>${avFace(22,34,.85)}`},
+ {id:'betalac',n:'Anillo betalactámico',r:6,bg:'#fff1cf',d:`<path d="M10 22h16v16H10z" fill="#f2c14e" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 22l12-8 12 8-4 16H26z" fill="#f7d36f" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 38l-4 8M18 22l-4-8" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/><text x="14" y="35" font-size="9" font-weight="800" fill="${OL}" font-family="system-ui">O</text>${avFace(38,28,.8)}<path d="M20 56l4-6 4 6 4-6 4 6 4-6 4 6" fill="none" stroke="#c99212" stroke-width="2.5" stroke-linejoin="round"/>`},
+ {id:'leyenda',n:'Leyenda ID',r:6,bg:'#2d1d4a',d:`<path d="M14 26l8 8 10-16 10 16 8-8-4 22H18z" fill="#f5c04a" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="24" r="3" fill="#ffe08a"/><circle cx="32" cy="16" r="3" fill="#ffe08a"/><circle cx="50" cy="24" r="3" fill="#ffe08a"/><rect x="18" y="48" width="28" height="5" rx="2" fill="#f5c04a"/><path d="M10 10l1.5 3 3 1.5-3 1.5L10 19l-1.5-3-3-1.5 3-1.5zM54 44l1.2 2.4 2.4 1.2-2.4 1.2L54 51l-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#fff"/>${avFace(32,38,.85)}`}
+];
+const AVMAP=Object.fromEntries(AVATARS.map(a=>[a.id,a]));
+function avSvg(id,size){const a=AVMAP[id]||AVATARS[0];return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" style="display:block"><circle cx="32" cy="32" r="32" fill="${a.bg}"/>${a.d}</svg>`}
+const avUnlocked=a=>rankOf(st.xp)>=a.r;
+function myAv(){return st.avatar&&AVMAP[st.avatar]&&avUnlocked(AVMAP[st.avatar])?st.avatar:'stafi'}
+function newAvatarsAt(rank){return AVATARS.filter(a=>a.r===rank)}
+function renderAvatars(){
+  const cur=myAv(),ri=rankOf(st.xp);
+  $app.innerHTML=`<div class="head"><button class="back" data-go="me" aria-label="Volver a mi cuenta">${I.back}</button><span class="eyebrow" style="flex:1">Foto de perfil</span></div>
+  <div class="stack"><div class="avbig">${avSvg(cur,96)}<div><h2 style="margin:0">${esc(AVMAP[cur].n)}</h2><p class="muted" style="margin:2px 0 0;font-size:.88rem">${AVATARS.filter(avUnlocked).length} de ${AVATARS.length} desbloqueadas</p></div></div>
+  ${RANKS.map((rk,i)=>{const list=AVATARS.filter(a=>a.r===i);if(!list.length)return '';const open=i<=ri;return `<section class="avsec"><h3>${esc(rk[1])}<small class="muted mono"> ${rk[0].toLocaleString('es-CL')} XP</small></h3><div class="avgrid">${list.map(a=>`<button class="avpick${a.id===cur?' on':''}${open?'':' locked'}" data-av="${a.id}" ${open?'':'aria-disabled="true"'} aria-label="${esc(a.n)}${open?'':' (bloqueada)'}">${avSvg(a.id,64)}<span>${esc(a.n)}</span>${open?'':`<i class="lock">${LOCK}</i>`}</button>`).join('')}</div></section>`}).join('')}
+  </div>`;
+  $app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const a=AVMAP[b.dataset.av];if(!avUnlocked(a)){toast('Se desbloquea al llegar a '+RANKS[a.r][1]);return}st.avatar=a.id;save();toast('Foto actualizada');renderAvatars()});
+}
+
 /* ================= CUENTAS (Supabase) ================= */
 const SB_URL='https://zpvhghmbaccdhyjztfot.supabase.co',SB_KEY='sb_publishable_1jdI-uz_Dop6DLqeyTb0fA_sXLwTtac';
 const TIPOS=['Becado/a de infectología','Infectólogo/a','Químico/a farmacéutico/a','Estudiante de farmacia','Microbiólogo/a','Otro'];
@@ -2502,7 +2551,7 @@ function renderAuth(){
   const reg=authMode==='signup';
   $app.innerHTML=`<div class="stack auth">
     <div class="brand" style="justify-content:center;font-size:1.6rem;margin-top:24px"><i aria-hidden="true"></i>Espectro</div>
-    <p class="muted" style="text-align:center;margin-top:-4px">Entrena para ser el mejor QF de infecciosas</p>
+    <p class="muted" style="text-align:center;margin-top:-4px">La app para aprender infectología y antimicrobianos</p>
     <div class="seg" role="tablist" aria-label="Cuenta"><button role="tab" id="aLog" aria-selected="${!reg}">Entrar</button><button role="tab" id="aReg" aria-selected="${reg}">Crear cuenta</button></div>
     <form id="aForm" class="calc" novalidate>
       <label class="fld"><span>Nombre de usuario</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required placeholder="ej: lfelipe"></label>
@@ -2527,7 +2576,7 @@ function renderAuth(){
 }
 function renderMe(){
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Mi cuenta</span></div>
-  <div class="stack"><section class="calc"><span class="eyebrow">Usuario</span><h2 style="margin:2px 0">${esc(me?me.username:'')}</h2><p class="muted" style="margin:0">${esc(me?me.tipo:'')}${me&&me.is_admin?' · Administrador':''}</p></section>
+  <div class="stack"><section class="calc"><div class="meav">${avSvg(myAv(),72)}<div><span class="eyebrow">Usuario</span><h2 style="margin:2px 0">${esc(me?me.username:'')}</h2><p class="muted" style="margin:0">${esc(me?me.tipo:'')}${me&&me.is_admin?' · Administrador':''}</p><p class="muted" style="margin:2px 0 0;font-size:.85rem">${esc(RANKS[rankOf(st.xp)][1])}</p></div></div><button class="btn ghost" data-go="avatars" style="margin-top:12px">Cambiar foto de perfil</button></section>
   <div class="stats"><div class="stat"><b class="mono">${st.xp.toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${st.answered}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${st.answered?Math.round(st.correct/st.answered*100):0}%</b><span>Aciertos</span></div></div>
   <p class="muted" style="font-size:.85rem">Tu progreso se guarda en tu cuenta: si cambias de celular, entra con el mismo usuario y lo recuperas.</p>
   ${me&&me.is_admin?`<button class="btn" data-go="admin">Panel de administración</button>`:''}
@@ -2549,7 +2598,7 @@ function renderAdmin(){
       const tc={};p.forEach(u=>tc[u.tipo]=(tc[u.tipo]||0)+1);
       box.innerHTML=`<h1>Usuarios</h1><div class="stats"><div class="stat"><b class="mono">${p.length}</b><span>Cuentas</span></div><div class="stat"><b class="mono">${p.filter(u=>u.last_seen&&Date.now()-new Date(u.last_seen)<7*864e5).length}</b><span>Activos 7 d</span></div><div class="stat"><b class="mono">${a.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div></div>
       <p class="muted" style="font-size:.85rem">${Object.entries(tc).map(([t,n])=>esc(t)+': '+n).join(' · ')}</p>
-      <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
+      <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="uav">${avSvg((pr.avatar&&AVMAP[pr.avatar])?pr.avatar:'stafi',38)}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
       <button class="btn ghost" id="admRe">Actualizar</button>`;
       box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{admSel=b.dataset.u;renderAdmin();window.scrollTo(0,0)});
       document.getElementById('admRe').onclick=()=>{admData=null;renderAdmin()};
@@ -2559,7 +2608,7 @@ function renderAdmin(){
       const tp={};r.forEach(x=>{const k=x.kind==='quiz'||x.kind==='daily'?(topicOfQ(x.qid)||'Otras'):x.kind==='case'?'Casos clínicos':x.kind==='swipe'?'Desliza':'Otras';const o=tp[k]=tp[k]||{n:0,ok:0};o.n++;if(x.ok)o.ok++});
       const wrongIds=[...new Set(r.filter(x=>!x.ok&&QBYID.has(x.qid)).map(x=>x.qid))].slice(0,40);
       const done=(pr.topicDone||[]).map(k=>TOPICS[k]?TOPICS[k].n:k);
-      box.innerHTML=`<h1 style="margin-bottom:0">${esc(u.username)}</h1><p class="muted" style="margin-top:2px">${esc(u.tipo)} · cuenta creada ${new Date(u.created_at).toLocaleDateString('es-CL')} · última vez ${ago(u.last_seen)}</p>
+      box.innerHTML=`<div class="meav">${avSvg((pr.avatar&&AVMAP[pr.avatar])?pr.avatar:'stafi',64)}<h1 style="margin:0">${esc(u.username)}</h1></div><p class="muted" style="margin-top:2px">${esc(u.tipo)} · cuenta creada ${new Date(u.created_at).toLocaleDateString('es-CL')} · última vez ${ago(u.last_seen)}</p>
       <div class="stats"><div class="stat"><b class="mono">${(u.xp||0).toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${r.length}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${r.length?Math.round(ok/r.length*100):0}%</b><span>Aciertos</span></div></div>
       <section class="calc"><h3>Por tema</h3>${Object.entries(tp).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>{const pc=Math.round(o.ok/o.n*100);return `<div class="trow"><span>${esc(k)}</span><span class="mono">${o.ok}/${o.n}</span><div class="tbar"><i style="width:${pc}%;background:${pc>=80?'var(--good)':pc>=60?'var(--gold)':'var(--bad)'}"></i></div></div>`}).join('')||'<p class="muted">Todavía no responde preguntas.</p>'}</section>
       <section class="calc"><h3>Rondas superadas (${done.length})</h3><p class="muted" style="font-size:.85rem">${done.map(esc).join(' · ')||'Ninguna todavía.'}</p><p class="muted" style="font-size:.85rem">Racha: ${pr.streak||0} días · Medallas: ${(pr.badges||[]).length} · Casos: ${(pr.casesDone||[]).length}</p></section>
@@ -2589,6 +2638,7 @@ function render(){
   else if(view==='stats')renderStats();
   else if(view==='me')renderMe();
   else if(view==='admin')renderAdmin();
+  else if(view==='avatars')renderAvatars();
 }
 if(sess){sb('profiles?id=eq.'+sess.uid+'&select=id,username,tipo,is_admin').then(r=>{if(r&&r[0]){setMe(r[0]);if(view==='home'||view==='me')render()}}).catch(()=>{});queueSync(2000)}
 render();
