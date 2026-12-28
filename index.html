@@ -298,6 +298,13 @@ p{margin:0}
 .avpick .lock svg{width:20px;height:20px;filter:none;opacity:1}
 .meav{display:flex;align-items:center;gap:14px}.meav svg{border-radius:50%}
 .urow .uav svg{border-radius:50%}
+.srs{display:flex;align-items:center;gap:12px;background:var(--violet-soft);border-radius:18px;padding:14px 16px}
+.srs-t{flex:1}.srs h3{margin:2px 0}.srs p{margin:0;font-size:.82rem}.srs .btn{width:auto;padding:12px 16px}
+.mode.wide{grid-column:1/-1;min-height:0;width:100%}
+.wrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);font:inherit;font-size:.9rem}
+.wrow:first-child{border-top:none}
+.rp.done{opacity:.6}
+.fld textarea{font:inherit;font-size:.95rem;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
 </style>
 
 <div class="app" id="app"></div>
@@ -1767,7 +1774,7 @@ function addXp(n,label){
   if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',RANKS[after][1],'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'+(newAvatarsAt(after).length?' Desbloqueaste fotos de perfil nuevas: '+newAvatarsAt(after).map(a=>a.n).join(' y ')+'.':'')),700);
 }
 function record(ok,id){
-  st.answered++;
+  st.answered++;if(id)srsUpdate(id,ok);
   if(ok){st.correct++;st.combo++;st.bestCombo=Math.max(st.bestCombo,st.combo);if(id)st.wrong=st.wrong.filter(w=>w!==id)}
   else{st.combo=0;if(id&&!st.wrong.includes(id))st.wrong.push(id)}
   save();
@@ -1828,6 +1835,7 @@ function renderHome(){
       <div><h3>${dp>=1?'Meta diaria cumplida':'Meta diaria: '+GOAL+' XP'}</h3><p class="muted" style="font-size:.9rem">${dp>=1?'Mantén la racha mañana. Vas en '+st.streak+(st.streak===1?' día':' días')+'.':'Te faltan '+(GOAL-st.todayXp)+' XP para sumar a tu racha de hoy.'}</p></div>
     </section>
     ${dailyCard()}
+    <div class="stack" style="gap:10px">${srsCard()}</div>
     <div class="modes">
       <button class="mode" data-go="quiz"><span class="ic">${I.quiz}</span><h3>Quiz rápido</h3><p>10 preguntas, 10 XP cada una</p></button>
       <button class="mode alt" data-go="swipe"><span class="ic">${I.swipe}</span><h3>Desliza</h3><p>¿Verdadero o falso? 5 XP</p></button>
@@ -1843,7 +1851,6 @@ function renderHome(){
         return `<details class="area" ${(st.openArea||'')===a.id?'open':''} data-area="${a.id}"><summary><span class="area-ic">${I[a.ic]}</span><span class="area-t"><b>${esc(a.n)}</b><small>${done}/${ks.length} superadas · ${esc(a.d)}</small></span><span class="area-ring" style="--p:${pct}"><span class="mono">${pct}%</span></span></summary>
         <div class="topics">${ks.map(k=>{const t=TOPICS[k],dn=(st.topicDone||[]).includes(k),lock=t.req&&!(st.topicDone||[]).includes(t.req),best=(st.topicBest||{})[k];return `<button class="topic ${lock?'locked':''} ${dn?'done':''}" data-topic="${k}" ${lock?'disabled':''}><b>${esc(t.n)}</b><span>${lock?'Desbloquea con 80% en el nivel anterior':(dn?'Superada':Q.filter(q=>t.tags.includes(q.t)).length+' preguntas')+(best!=null?' · mejor '+best+'%':'')}</span></button>`}).join('')}</div></details>`}).join('')}
     </section>
-    ${st.wrong.length?`<button class="btn ghost" id="review">Repasar mis ${st.wrong.length} errores</button>`:''}
     <div class="stats">
       <div class="stat"><b class="mono">${acc}%</b><span>Precisión</span></div>
       <div class="stat"><b class="mono">${st.bestCombo}</b><span>Mejor combo</span></div>
@@ -1858,7 +1865,7 @@ function renderHome(){
       <div id="bkbox" hidden class="stack" style="gap:8px"><label class="fld" for="bktxt"><span>Código de respaldo</span></label><textarea id="bktxt" rows="3" class="search" style="font:500 .8rem var(--f-mono)"></textarea><button class="btn" id="bkdo">Restaurar este código</button></div></section>
     <p class="foot">Contenido educativo basado en guías IDSA, ASHP y ensayos clínicos (actualizado a nov 2026). Verifica siempre con protocolos locales y la ficha técnica.</p>
   </div>`;
-  const r=document.getElementById('review');if(r)r.onclick=()=>startQuiz(true);
+  const r=document.getElementById('srsgo');if(r)r.onclick=startSrs;
   const dq=document.getElementById('dqgo');if(dq)dq.onclick=()=>go('daily');
   const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(st))));
   document.getElementById('bkcopy').onclick=()=>{const c=code();const box=document.getElementById('bkbox'),t=document.getElementById('bktxt');
@@ -1912,9 +1919,10 @@ function answerQuiz(k){
   if(qz.answered)return;qz.answered=true;
   const q=qz.list[qz.i],ok=k===q.a;
   $app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.a)b.classList.add('ok');else if(kk===k)b.classList.add('no')});
-  record(ok,q.id);logAns(q.id,ok,'quiz',qz.topic);
+  record(ok,q.id);tstatAdd(q,ok);logAns(q.id,ok,'quiz',qz.topic);
   if(ok){qz.score++;addXp(10+(st.combo>=5?5:0),st.combo>=5?'combo':'')}
   document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r)}</p></div><div style="margin-top:12px"><button class="btn" id="nx">${qz.i+1<qz.list.length?'Siguiente':'Ver resultado'}</button></div>`;
+  document.getElementById('fb').insertAdjacentHTML('beforeend','<button class="glink" id="rpq">Reportar un error en esta pregunta</button><div id="rpbox"></div>');document.getElementById('rpq').onclick=()=>openReport(q);
   const nx=document.getElementById('nx');nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
   nx.onclick=()=>{qz.i++;qz.answered=false;qz.order=null;renderQuiz();window.scrollTo(0,0)};
 }
@@ -1942,7 +1950,7 @@ function renderQuizEnd(){
     <p class="muted">${s===n?'Ronda perfecta.':s>=n*0.8?'Muy bien. Ganaste el bono de 20 XP.':'Las que fallaste quedan guardadas para repasar.'}</p>
     <div class="btn-row" style="width:100%"><button class="btn ghost" data-go="home">Inicio</button><button class="btn" id="again">Otra ronda</button></div>
   </div>`;
-  document.getElementById('again').onclick=()=>startQuiz(false,qz.topic);
+  document.getElementById('again').onclick=()=>qz.srs?startSrs():qz.weak?startWeak():startQuiz(false,qz.topic);
 }
 
 /* ================= DESLIZA ================= */
@@ -2056,7 +2064,7 @@ function renderDaily(){
   $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(ans)return;ans=true;const k=+b.dataset.k,ok=k===q.a;
     $app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const kk=+o.dataset.k;if(kk===q.a)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-    st.dq={date:today(),ok};record(ok,q.id);logAns(q.id,ok,'daily');if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
+    st.dq={date:today(),ok};record(ok,q.id);tstatAdd(q,ok);logAns(q.id,ok,'daily');if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
     document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r||'')}</p></div><div style="margin-top:12px"><button class="btn" data-go="home">Volver al inicio</button></div>`;
   });
 }
@@ -2455,6 +2463,77 @@ function renderStats(){
 }
 
 const LOCK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(0,0,0,.35)"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+/* ================= REPASO INTELIGENTE, PUNTOS DÉBILES, REPORTES, RECORDATORIO ================= */
+const SRS_INT=[1,3,7,21];
+function dayPlus(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function srsInit(){if(!st.srs){st.srs={};(st.wrong||[]).forEach(id=>{st.srs[id]={b:0,due:today()}})}}
+function srsUpdate(id,ok){if(!id)return;srsInit();const c=st.srs[id];
+  if(!ok){st.srs[id]={b:0,due:dayPlus(1)};return}
+  if(!c)return;const b=c.b+1;if(b>=SRS_INT.length){delete st.srs[id];st.mastered=(st.mastered||0)+1}else st.srs[id]={b,due:dayPlus(SRS_INT[b])}}
+function srsDue(){srsInit();const t=today();return Object.entries(st.srs).filter(([id,v])=>v.due<=t&&QBYID.has(id)).sort((a,b)=>a[1].due<b[1].due?-1:1).map(([id])=>id)}
+function srsNext(){srsInit();const v=Object.values(st.srs).map(x=>x.due).sort();return v[0]||null}
+function fmtDay(s){const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);const diff=Math.round((dt-new Date(new Date().toDateString()))/864e5);return diff<=0?'hoy':diff===1?'mañana':'el '+dt.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short'})}
+const TAG2TOPIC={};for(const k in TOPICS)for(const t of TOPICS[k].tags)if(!TAG2TOPIC[t])TAG2TOPIC[t]=k;
+function tstatAdd(q,ok){const k=TAG2TOPIC[q.t];if(!k)return;st.tstat=st.tstat||{};const o=st.tstat[k]=st.tstat[k]||{n:0,ok:0};o.n++;if(ok)o.ok++}
+function weakList(){const ts=st.tstat||{};return Object.entries(ts).filter(([k,o])=>TOPICS[k]&&o.n>=5).map(([k,o])=>({k,n:o.n,ok:o.ok,pc:Math.round(o.ok/o.n*100)})).sort((a,b)=>a.pc-b.pc||b.n-a.n)}
+function srsCard(){const due=srsDue(),tot=Object.keys(st.srs||{}).length,nx=srsNext();
+  return `<section class="srs"><div class="srs-t"><span class="eyebrow">Repaso inteligente</span><h3>${due.length?due.length+(due.length===1?' pregunta para hoy':' preguntas para hoy'):tot?'Repaso al día':'Sin preguntas pendientes'}</h3><p class="muted">${due.length?'Las que fallaste vuelven a los 1, 3, 7 y 21 días hasta que las domines.':tot?'Próximo repaso '+fmtDay(nx)+' · '+tot+' en seguimiento':'Cuando falles una pregunta, volverá aquí para repasarla.'}${st.mastered?' · '+st.mastered+' dominadas':''}</p></div>${due.length?'<button class="btn" id="srsgo">Repasar</button>':''}</section>
+  <button class="mode wide" data-go="weak"><span class="ic">${I.shield}</span><h3>Tus puntos débiles</h3><p>${weakList().length?'Peor tema: '+esc(TOPICS[weakList()[0].k].n)+' ('+weakList()[0].pc+'%)':'Mira en qué temas fallas más'}</p></button>`}
+function startSrs(){const ids=srsDue().slice(0,10);if(!ids.length)return toast('No tienes repasos pendientes hoy');qz={list:ids.map(id=>QBYID.get(id)),i:0,score:0,answered:false,review:true,topic:null,srs:true};view='quiz';renderTabs();renderQuiz();window.scrollTo(0,0)}
+function startWeak(){const w=weakList().slice(0,3);if(!w.length)return;const tags=new Set(w.flatMap(x=>TOPICS[x.k].tags));const pool=Q.filter(q=>tags.has(q.t));const seen=new Set(Object.keys(st.srs||{}));
+  const pri=shuffle(pool.filter(q=>seen.has(q.id))),rest=shuffle(pool.filter(q=>!seen.has(q.id)));const list=shuffle(pri.slice(0,4).concat(rest).slice(0,10));
+  qz={list,i:0,score:0,answered:false,review:false,topic:null,weak:true};view='quiz';renderTabs();renderQuiz();window.scrollTo(0,0)}
+function renderWeak(){const w=weakList();const tried=Object.entries(st.topicBest||{}).filter(([k,v])=>TOPICS[k]&&v<80&&!(st.topicDone||[]).includes(k));
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Tus puntos débiles</span></div>
+  <div class="stack"><h1>Puntos débiles</h1>
+  ${w.length?`<p class="muted" style="font-size:.9rem">Porcentaje de aciertos por tema (desde 5 respuestas). Toca un tema para hacer su ronda.</p>
+  <button class="btn" id="wkgo">Ronda con mis 3 temas más débiles</button>
+  <section class="calc">${w.map(x=>`<button class="wrow" data-topic="${x.k}"><span>${esc(TOPICS[x.k].n)}</span><span class="mono">${x.pc}% · ${x.ok}/${x.n}</span><div class="tbar"><i style="width:${x.pc}%;background:${x.pc>=80?'var(--good)':x.pc>=60?'var(--gold)':'var(--bad)'}"></i></div></button>`).join('')}</section>`
+  :`<section class="calc"><p class="muted" style="margin:0">Todavía no hay datos suficientes. Responde al menos 5 preguntas de un tema (rondas, quiz o pregunta del día) y aquí verás dónde estás más débil.</p></section>`}
+  ${tried.length?`<section class="calc"><h3>Rondas que aún no superas</h3>${tried.sort((a,b)=>a[1]-b[1]).map(([k,v])=>`<button class="wrow" data-topic="${k}"><span>${esc(TOPICS[k].n)}</span><span class="mono">mejor ${v}%</span></button>`).join('')}</section>`:''}
+  </div>`;
+  const g=document.getElementById('wkgo');if(g)g.onclick=startWeak;
+  $app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>startQuiz(false,b.dataset.topic));
+}
+const MOTIVOS=['La respuesta correcta está mal','Información desactualizada','Pregunta confusa o mal redactada','Error de tipeo','Otro'];
+function openReport(q){const box=document.getElementById('rpbox');if(!box)return;
+  if(!sess){box.innerHTML='<p class="muted">Inicia sesión para reportar.</p>';return}
+  box.innerHTML=`<div class="calc" style="margin-top:10px"><h3>Reportar esta pregunta</h3>
+  <label class="fld"><span>Motivo</span><select id="rpm">${MOTIVOS.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+  <label class="fld"><span>Comentario (opcional)</span><textarea id="rpc" rows="3" maxlength="600" placeholder="Ej: según la guía IDSA 2024 la dosis es…"></textarea></label>
+  <div class="btn-row"><button class="btn ghost" id="rpx">Cancelar</button><button class="btn" id="rps">Enviar</button></div></div>`;
+  document.getElementById('rpx').onclick=()=>{box.innerHTML=''};
+  document.getElementById('rps').onclick=async()=>{const b=document.getElementById('rps');b.disabled=true;b.textContent='Enviando…';
+    try{await sb('reports',{method:'POST',headers:{Prefer:'return=minimal'},body:{qid:q.id,motivo:document.getElementById('rpm').value,comentario:document.getElementById('rpc').value.trim()||null}});box.innerHTML='<p class="muted" style="margin-top:8px">Gracias, el reporte le llegó al administrador.</p>'}
+    catch(e){b.disabled=false;b.textContent='Enviar';toast('No se pudo enviar. Revisa tu conexión.')}};
+}
+let rpData=null;
+function renderReports(){if(!me||!me.is_admin){view='home';return render()}
+  $app.innerHTML=`<div class="head"><button class="back" data-go="admin" aria-label="Volver al panel">${I.back}</button><span class="eyebrow" style="flex:1">Reportes de preguntas</span></div><div class="stack" id="rpl"><p class="muted">Cargando…</p></div>`;
+  Promise.all([sb('reports?select=*&order=resolved.asc,created_at.desc&limit=500'),sb('profiles?select=id,username')]).then(([r,p])=>{if(view!=='reports')return;const un={};p.forEach(x=>un[x.id]=x.username);const pend=r.filter(x=>!x.resolved).length;
+    document.getElementById('rpl').innerHTML=`<h1>Reportes</h1><p class="muted">${pend} pendientes · ${r.length-pend} resueltos</p>${r.map(x=>{const q=QBYID.get(x.qid);return `<section class="calc rp${x.resolved?' done':''}"><small class="muted">${esc(un[x.user_id]||'?')} · ${ago(x.created_at)} · ${esc(x.qid)}${q?' · '+esc(q.t):''}</small><h3 style="margin:6px 0">${esc(x.motivo)}</h3>${x.comentario?`<p>"${esc(x.comentario)}"</p>`:''}${q?`<p class="muted" style="font-size:.85rem">${esc(q.q)}<br>Marcada como correcta: ${esc(q.o[q.a])}</p>`:'<p class="muted">Pregunta ya no existe.</p>'}${x.resolved?'<p class="muted" style="margin:0">Resuelto</p>':`<button class="btn ghost" data-rs="${x.id}">Marcar resuelto</button>`}</section>`}).join('')||'<p class="muted">No hay reportes.</p>'}`;
+    document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await sb('reports?id=eq.'+b.dataset.rs,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{resolved:true}});renderReports()}catch(e){b.disabled=false;toast('No se pudo actualizar')}});
+  }).catch(e=>{if(view!=='reports')return;document.getElementById('rpl').innerHTML='<p class="foot">No se pudieron cargar los reportes: '+esc(e.message)+'</p>'});
+}
+const VAPID_PUB='BFMkcXqHyOi5Dhc6HwwgKkYhYLTS_5Ss8JmCQOTpsypaRKYlCGKxotCVvOlwxZF9rZRU7AuAcZZs1aF1dc6JPF0';
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStandalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function reminderBox(){const h=lsGet('esp-push');
+  if(isIOS&&!isStandalone)return `<section class="calc"><h3>Recordatorio diario</h3><p class="muted" style="font-size:.88rem;margin:0">En iPhone los avisos solo funcionan con Espectro instalada: en Safari toca <b>Compartir → Agregar a inicio</b>, ábrela desde ese ícono y vuelve aquí.</p></section>`;
+  if(!pushOK())return `<section class="calc"><h3>Recordatorio diario</h3><p class="muted" style="font-size:.88rem;margin:0">Este navegador no permite notificaciones.</p></section>`;
+  return `<section class="calc"><h3>Recordatorio diario</h3><p class="muted" style="font-size:.88rem">Un aviso al día si todavía no has jugado, para que no pierdas tu racha.</p>
+  <label class="fld"><span>Hora del aviso</span><select id="rmh">${Array.from({length:16},(_,i)=>i+7).map(x=>`<option value="${x}" ${String(x)===(h||'20')?'selected':''}>${x}:00</option>`).join('')}</select></label>
+  ${h?`<p class="muted" style="font-size:.85rem">Activado a las ${h}:00.</p><div class="btn-row"><button class="btn ghost" id="rmoff">Desactivar</button><button class="btn" id="rmon">Guardar hora</button></div>`:'<button class="btn" id="rmon">Activar recordatorio</button>'}</section>`}
+async function pushOn(){const hour=+document.getElementById('rmh').value;
+  try{const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Debes permitir las notificaciones');
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    await sb('push_subs?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{endpoint:sub.endpoint,sub:sub.toJSON(),hour}});
+    lsSet('esp-push',String(hour));reg.showNotification('Espectro',{body:'Listo. Te avisaré a las '+hour+':00 si no has jugado.',icon:'icons/icon-192.png'});toast('Recordatorio activado');renderMe()}
+  catch(e){toast('No se pudo activar: '+e.message)}}
+async function pushOff(silent){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await sb('push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'DELETE'}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
+  try{localStorage.removeItem('esp-push')}catch(e){}if(!silent){toast('Recordatorio desactivado');renderMe()}}
+
 /* ================= FOTOS DE PERFIL ================= */
 const OL='#2b2140';
 const avFace=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-4" cy="-1" r="1.9" fill="${OL}"/><circle cx="4" cy="-1" r="1.9" fill="${OL}"/><circle cx="-3.4" cy="-1.7" r=".6" fill="#fff"/><circle cx="4.6" cy="-1.7" r=".6" fill="#fff"/><path d="M-2.6 2.6q2.6 2.4 5.2 0" fill="none" stroke="${OL}" stroke-width="1.4" stroke-linecap="round"/><circle cx="-6.6" cy="2" r="1.4" fill="#ff8fa8" opacity=".55"/><circle cx="6.6" cy="2" r="1.4" fill="#ff8fa8" opacity=".55"/></g>`;
@@ -2580,8 +2659,10 @@ function renderMe(){
   <div class="stats"><div class="stat"><b class="mono">${st.xp.toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${st.answered}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${st.answered?Math.round(st.correct/st.answered*100):0}%</b><span>Aciertos</span></div></div>
   <p class="muted" style="font-size:.85rem">Tu progreso se guarda en tu cuenta: si cambias de celular, entra con el mismo usuario y lo recuperas.</p>
   ${me&&me.is_admin?`<button class="btn" data-go="admin">Panel de administración</button>`:''}
+  ${reminderBox()}
   <button class="btn ghost" id="mOut">Cerrar sesión</button></div>`;
-  document.getElementById('mOut').onclick=async()=>{await pushSync();logout()};
+  document.getElementById('mOut').onclick=async()=>{await pushSync();if(lsGet('esp-push'))await pushOff(true).catch(()=>{});logout()};
+  const ron=document.getElementById('rmon');if(ron)ron.onclick=pushOn;const rof=document.getElementById('rmoff');if(rof)rof.onclick=pushOff;
 }
 let admData=null,admSel=null;
 const QBYID=new Map();Q.forEach(q=>QBYID.set(q.id,q));
@@ -2596,7 +2677,7 @@ function renderAdmin(){
     const by={};a.forEach(r=>{(by[r.user_id]=by[r.user_id]||[]).push(r)});
     if(!admSel){
       const tc={};p.forEach(u=>tc[u.tipo]=(tc[u.tipo]||0)+1);
-      box.innerHTML=`<h1>Usuarios</h1><div class="stats"><div class="stat"><b class="mono">${p.length}</b><span>Cuentas</span></div><div class="stat"><b class="mono">${p.filter(u=>u.last_seen&&Date.now()-new Date(u.last_seen)<7*864e5).length}</b><span>Activos 7 d</span></div><div class="stat"><b class="mono">${a.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div></div>
+      box.innerHTML=`<button class="btn ghost" data-go="reports">Reportes de preguntas</button><h1>Usuarios</h1><div class="stats"><div class="stat"><b class="mono">${p.length}</b><span>Cuentas</span></div><div class="stat"><b class="mono">${p.filter(u=>u.last_seen&&Date.now()-new Date(u.last_seen)<7*864e5).length}</b><span>Activos 7 d</span></div><div class="stat"><b class="mono">${a.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div></div>
       <p class="muted" style="font-size:.85rem">${Object.entries(tc).map(([t,n])=>esc(t)+': '+n).join(' · ')}</p>
       <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="uav">${avSvg((pr.avatar&&AVMAP[pr.avatar])?pr.avatar:'stafi',38)}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
       <button class="btn ghost" id="admRe">Actualizar</button>`;
@@ -2639,6 +2720,8 @@ function render(){
   else if(view==='me')renderMe();
   else if(view==='admin')renderAdmin();
   else if(view==='avatars')renderAvatars();
+  else if(view==='weak')renderWeak();
+  else if(view==='reports')renderReports();
 }
 if(sess){sb('profiles?id=eq.'+sess.uid+'&select=id,username,tipo,is_admin').then(r=>{if(r&&r[0]){setMe(r[0]);if(view==='home'||view==='me')render()}}).catch(()=>{});queueSync(2000)}
 render();
