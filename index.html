@@ -306,6 +306,7 @@ p{margin:0}
 .rp.done{opacity:.6}
 .fld textarea{font:inherit;font-size:.95rem;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
 .tipochg{margin-top:10px}.tipochg summary{cursor:pointer;color:var(--violet);font-weight:700;font-size:.9rem;padding:6px 0}
+.sp{font-style:italic}
 </style>
 
 <div class="app" id="app"></div>
@@ -2740,6 +2741,20 @@ function render(){
   else if(view==='weak')renderWeak();
   else if(view==='reports')renderReports();
 }
+
+/* ================= CURSIVA PARA MICROORGANISMOS ================= */
+const GENUS=["Staphylococcus", "Streptococcus", "Enterococcus", "Pseudomonas", "Klebsiella", "Escherichia", "Enterobacter", "Acinetobacter", "Stenotrophomonas", "Proteus", "Serratia", "Morganella", "Providencia", "Citrobacter", "Hafnia", "Raoultella", "Salmonella", "Shigella", "Campylobacter", "Helicobacter", "Listeria", "Neisseria", "Haemophilus", "Moraxella", "Mycobacterium", "Mycobacteroides", "Mycoplasma", "Ureaplasma", "Chlamydia", "Chlamydophila", "Legionella", "Treponema", "Borrelia", "Leptospira", "Clostridioides", "Clostridium", "Bacteroides", "Prevotella", "Fusobacterium", "Peptostreptococcus", "Cutibacterium", "Propionibacterium", "Corynebacterium", "Bacillus", "Nocardia", "Actinomyces", "Pasteurella", "Capnocytophaga", "Eikenella", "Kingella", "Cardiobacterium", "Aggregatibacter", "Abiotrophia", "Granulicatella", "Gemella", "Vibrio", "Aeromonas", "Bartonella", "Coxiella", "Brucella", "Rickettsia", "Francisella", "Yersinia", "Burkholderia", "Achromobacter", "Elizabethkingia", "Gardnerella", "Tropheryma", "Rhodococcus", "Erysipelothrix", "Lactobacillus", "Veillonella", "Candida", "Nakaseomyces", "Pichia", "Cryptococcus", "Aspergillus", "Mucor", "Rhizopus", "Lichtheimia", "Fusarium", "Scedosporium", "Lomentospora", "Trichosporon", "Saccharomyces", "Histoplasma", "Coccidioides", "Blastomyces", "Paracoccidioides", "Sporothrix", "Talaromyces", "Pneumocystis", "Toxoplasma", "Trichomonas", "Plasmodium", "Giardia", "Entamoeba", "Strongyloides", "Cryptosporidium", "Cyclospora", "Leishmania", "Trypanosoma"],SPEC=["abscessus", "acnes", "aerogenes", "aeruginosa", "agalactiae", "albicans", "anginosus", "asteroides", "aureus", "auris", "avium", "baumannii", "bolletii", "bovis", "brasiliensis", "burnetii", "canimorsus", "capsulatum", "casseliflavus", "catarrhalis", "cepacia", "chelonae", "chimaera", "cloacae", "coli", "constellatus", "corrodens", "defectiva", "dermatitidis", "difficile", "dubliniensis", "enterica", "epidermidis", "faecalis", "faecium", "falciparum", "farcinica", "flavus", "fortuitum", "fragilis", "freundii", "fumigatus", "gallinarum", "gallolyticus", "gattii", "genitalium", "glabrata", "gondii", "gonorrhoeae", "guilliermondii", "haemolyticus", "haemulonii", "henselae", "histolytica", "hominis", "immitis", "influenzae", "intermedius", "intracellulare", "israelii", "jejuni", "jirovecii", "kansasii", "kingae", "krusei", "kudriavzevii", "lamblia", "lentus", "leprae", "lugdunensis", "lusitaniae", "maltophilia", "marcescens", "marinum", "marneffei", "massiliense", "meningitidis", "meningoseptica", "mirabilis", "mitis", "monocytogenes", "morganii", "multocida", "mutans", "neoformans", "niger", "oralis", "orthopsilosis", "oxytoca", "pallidum", "parapsilosis", "perfringens", "pneumoniae", "pneumophila", "posadasii", "pylori", "pyogenes", "quintana", "salivarius", "sanguinis", "schenckii", "stercoralis", "terreus", "trachomatis", "tropicalis", "tuberculosis", "typhi", "ulcerans", "urealyticum", "vaginalis", "vivax", "vulgaris", "vulnificus", "xylosoxidans"];
+const SPRE=new RegExp('\\b(?:(?:'+GENUS.join('|')+')(?:\\s+(?:'+SPEC.join('|')+'))?|[A-Z]\\.\\s(?:'+SPEC.join('|')+'))\\b','g');
+const SPSKIP='i,em,svg,script,style,textarea,input,select,option,code,title';
+function italicize(root){if(!root)return;
+  if(root.nodeType===3){const pe=root.parentElement;if(!pe||pe.closest(SPSKIP))return;const t=root.nodeValue;SPRE.lastIndex=0;if(!SPRE.test(t))return;SPRE.lastIndex=0;
+    const f=document.createDocumentFragment();let last=0,m;while((m=SPRE.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));const el=document.createElement('i');el.className='sp';el.textContent=m[0];f.appendChild(el);last=m.index+m[0].length}
+    if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));root.parentNode.replaceChild(f,root);return}
+  if(root.nodeType!==1||root.closest&&root.closest(SPSKIP))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;while((n=w.nextNode()))list.push(n);list.forEach(italicize)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')italicize(m.target);else m.addedNodes.forEach(italicize)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+italicize(document.body);
+
 if(sess){sb('profiles?id=eq.'+sess.uid+'&select=id,username,tipo,is_admin').then(r=>{if(r&&r[0]){setMe(r[0]);if(view==='home'||view==='me')render()}}).catch(()=>{});queueSync(2000)}
 render();
 </script>
