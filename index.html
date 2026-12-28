@@ -305,6 +305,7 @@ p{margin:0}
 .wrow:first-child{border-top:none}
 .rp.done{opacity:.6}
 .fld textarea{font:inherit;font-size:.95rem;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
+.tipochg{margin-top:10px}.tipochg summary{cursor:pointer;color:var(--violet);font-weight:700;font-size:.9rem;padding:6px 0}
 </style>
 
 <div class="app" id="app"></div>
@@ -1720,6 +1721,21 @@ const MP=[
 ['Ceftriaxona','Enterococcus faecalis',0],['Ceftriaxona','Listeria monocytogenes',0],['Ceftriaxona','Pseudomonas aeruginosa',0],['Ertapenem','Pseudomonas aeruginosa',0],['Ertapenem','Acinetobacter baumannii',0],['Cefazolina','SAMR',0],['Vancomicina','Escherichia coli',0],['Metronidazol','Escherichia coli',0],['Aztreonam','SAMS',0],['Linezolid','Pseudomonas aeruginosa',0],['Meropenem','SAMR',0],['Meropenem','Stenotrophomonas maltophilia',0],['Colistina','Proteus mirabilis',0],['Colistina','Serratia marcescens',0],['Amoxicilina','Mycoplasma pneumoniae',0],['Fluconazol','Aspergillus fumigatus',0],['Fluconazol','Candida krusei',0],['Voriconazol','Mucorales',0],['Equinocandina','Cryptococcus neoformans',0],['Aciclovir','Citomegalovirus',0],['Ceftazidima-avibactam','Klebsiella NDM',0],['Ceftolozano-tazobactam','Klebsiella KPC',0],['Tigeciclina','Pseudomonas aeruginosa',0],['Nitrofurantoína','Proteus mirabilis',0],['TMP-SMX','Pseudomonas aeruginosa',0],['Ampicilina','Klebsiella pneumoniae',0]
 ];
 const RANKS=[[0,'Estudiante de Farmacia'],[100,'Interno de Farmacia Clínica'],[300,'QF Clínico'],[700,'QF PROA'],[1200,'Especialista en Infectología'],[2000,'Referente nacional PROA'],[3500,'Mejor ID Pharmacist de Chile']];
+const RANK_SETS={
+ qf:['Estudiante de Farmacia','Interno/a de Farmacia Clínica','QF Clínico/a','QF PROA','QF especialista en infectología','Referente nacional PROA','Mejor ID Pharmacist de Chile'],
+ efarm:['Estudiante de Farmacia','Estudiante en práctica clínica','Interno/a de Farmacia Clínica','QF recién titulado/a','QF Clínico/a','QF PROA en formación','Futuro/a mejor ID Pharmacist de Chile'],
+ binf:['Becado/a de primer año','Becado/a de segundo año','Becado/a de tercer año','Infectólogo/a recién egresado/a','Infectólogo/a de staff','Referente en infectología','Mejor infectólogo/a de Chile'],
+ bmi:['Becado/a de primer año','Becado/a de segundo año','Becado/a de tercer año','Internista','Internista experto/a en infecciones','Referente en infecciones de su hospital','Mejor internista de Chile en infecciosas'],
+ inf:['Infectólogo/a de staff','Infectólogo/a consultor/a','Líder PROA','Referente regional','Referente nacional','Autor/a de guías','Leyenda de la infectología chilena'],
+ emed:['Estudiante de Medicina','Estudiante de clínica','Interno/a de Medicina','Médico/a general','Becado/a','Especialista en formación','Futuro/a mejor infectólogo/a de Chile'],
+ med:['Médico/a','Prescriptor/a informado/a','Prescriptor/a prudente','Aliado/a PROA','Consultor/a de infecciones de su servicio','Referente en antimicrobianos','Mejor prescriptor/a de Chile'],
+ micro:['Microbiólogo/a en formación','Microbiólogo/a clínico/a','Lector/a experto/a de antibiogramas','Microbiólogo/a PROA','Cazador/a de carbapenemasas','Referente en resistencia','Mejor microbiólogo/a de Chile'],
+ enf:['Enfermero/a','Enfermero/a clínico/a','Enfermero/a experto/a en antimicrobianos','Enfermero/a PROA','Enfermero/a de IAAS','Referente en prevención de infecciones','Mejor enfermero/a en infecciones de Chile'],
+ otro:['Curioso/a de las infecciones','Aprendiz','Conocedor/a','Avanzado/a','Experto/a','Referente','Leyenda de la infectología']
+};
+const TIPO_SET={'Químico/a farmacéutico/a':'qf','Estudiante de farmacia':'efarm','Becado/a de infectología':'binf','Becado/a de medicina interna':'bmi','Infectólogo/a':'inf','Estudiante de medicina':'emed','Médico/a (otra especialidad)':'med','Microbiólogo/a o tecnólogo/a médico/a':'micro','Microbiólogo/a':'micro','Enfermero/a':'enf','Otro':'otro'};
+function rankName(i,tipo){const k=TIPO_SET[tipo!==undefined?tipo:(me&&me.tipo)]||'qf';return RANK_SETS[k][Math.min(i,6)]}
+
 
 const BADGES=[
  {id:'first',n:'Primer cultivo',d:'Primera respuesta correcta',ic:'dish'},
@@ -1771,7 +1787,7 @@ function addXp(n,label){
   toast('+'+n+' XP'+(label?' · '+label:''));
   checkBadges();save();
   const after=rankOf(st.xp);
-  if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',RANKS[after][1],'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'+(newAvatarsAt(after).length?' Desbloqueaste fotos de perfil nuevas: '+newAvatarsAt(after).map(a=>a.n).join(' y ')+'.':'')),700);
+  if(after>before)setTimeout(()=>showModal('trophy','Nuevo rango',rankName(after),'Llegaste a '+RANKS[after][0].toLocaleString('es-CL')+' XP.'+(newAvatarsAt(after).length?' Desbloqueaste fotos de perfil nuevas: '+newAvatarsAt(after).map(a=>a.n).join(' y ')+'.':'')),700);
 }
 function record(ok,id){
   st.answered++;if(id)srsUpdate(id,ok);
@@ -1825,8 +1841,8 @@ function renderHome(){
   <div class="stack">
     <section class="rank">
       <span class="eyebrow">Tu rango</span>
-      <h1>${esc(cur[1])}</h1>
-      <small>${next?'Siguiente: '+esc(next[1]):'Rango máximo alcanzado'}</small>
+      <h1>${esc(rankName(ri))}</h1>
+      <small>${next?'Siguiente: '+esc(rankName(ri+1)):'Rango máximo alcanzado'}</small>
       <div class="bar"><span style="width:${pct}%"></span></div>
       <div class="meta"><span class="mono">${st.xp.toLocaleString('es-CL')} XP</span><span class="mono">${next?next[0].toLocaleString('es-CL')+' XP':''}</span></div>
     </section>
@@ -2564,14 +2580,14 @@ function renderAvatars(){
   const cur=myAv(),ri=rankOf(st.xp);
   $app.innerHTML=`<div class="head"><button class="back" data-go="me" aria-label="Volver a mi cuenta">${I.back}</button><span class="eyebrow" style="flex:1">Foto de perfil</span></div>
   <div class="stack"><div class="avbig">${avSvg(cur,96)}<div><h2 style="margin:0">${esc(AVMAP[cur].n)}</h2><p class="muted" style="margin:2px 0 0;font-size:.88rem">${AVATARS.filter(avUnlocked).length} de ${AVATARS.length} desbloqueadas</p></div></div>
-  ${RANKS.map((rk,i)=>{const list=AVATARS.filter(a=>a.r===i);if(!list.length)return '';const open=i<=ri;return `<section class="avsec"><h3>${esc(rk[1])}<small class="muted mono"> ${rk[0].toLocaleString('es-CL')} XP</small></h3><div class="avgrid">${list.map(a=>`<button class="avpick${a.id===cur?' on':''}${open?'':' locked'}" data-av="${a.id}" ${open?'':'aria-disabled="true"'} aria-label="${esc(a.n)}${open?'':' (bloqueada)'}">${avSvg(a.id,64)}<span>${esc(a.n)}</span>${open?'':`<i class="lock">${LOCK}</i>`}</button>`).join('')}</div></section>`}).join('')}
+  ${RANKS.map((rk,i)=>{const list=AVATARS.filter(a=>a.r===i);if(!list.length)return '';const open=i<=ri;return `<section class="avsec"><h3>${esc(rankName(i))}<small class="muted mono"> ${rk[0].toLocaleString('es-CL')} XP</small></h3><div class="avgrid">${list.map(a=>`<button class="avpick${a.id===cur?' on':''}${open?'':' locked'}" data-av="${a.id}" ${open?'':'aria-disabled="true"'} aria-label="${esc(a.n)}${open?'':' (bloqueada)'}">${avSvg(a.id,64)}<span>${esc(a.n)}</span>${open?'':`<i class="lock">${LOCK}</i>`}</button>`).join('')}</div></section>`}).join('')}
   </div>`;
-  $app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const a=AVMAP[b.dataset.av];if(!avUnlocked(a)){toast('Se desbloquea al llegar a '+RANKS[a.r][1]);return}st.avatar=a.id;save();toast('Foto actualizada');renderAvatars()});
+  $app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{const a=AVMAP[b.dataset.av];if(!avUnlocked(a)){toast('Se desbloquea al llegar a '+rankName(a.r));return}st.avatar=a.id;save();toast('Foto actualizada');renderAvatars()});
 }
 
 /* ================= CUENTAS (Supabase) ================= */
 const SB_URL='https://zpvhghmbaccdhyjztfot.supabase.co',SB_KEY='sb_publishable_1jdI-uz_Dop6DLqeyTb0fA_sXLwTtac';
-const TIPOS=['Becado/a de infectología','Infectólogo/a','Químico/a farmacéutico/a','Estudiante de farmacia','Microbiólogo/a','Otro'];
+const TIPOS=['Becado/a de infectología','Becado/a de medicina interna','Infectólogo/a','Médico/a (otra especialidad)','Estudiante de medicina','Químico/a farmacéutico/a','Estudiante de farmacia','Microbiólogo/a o tecnólogo/a médico/a','Enfermero/a','Otro'];
 const SESS='esp-session',PROF='esp-profile',ANSQ='esp-ansq';
 let sess=null,me=null,authMode='login',syncT=null,syncing=false;
 try{sess=JSON.parse(localStorage.getItem(SESS)||'null');me=JSON.parse(localStorage.getItem(PROF)||'null')}catch(e){}
@@ -2655,13 +2671,14 @@ function renderAuth(){
 }
 function renderMe(){
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Mi cuenta</span></div>
-  <div class="stack"><section class="calc"><div class="meav">${avSvg(myAv(),72)}<div><span class="eyebrow">Usuario</span><h2 style="margin:2px 0">${esc(me?me.username:'')}</h2><p class="muted" style="margin:0">${esc(me?me.tipo:'')}${me&&me.is_admin?' · Administrador':''}</p><p class="muted" style="margin:2px 0 0;font-size:.85rem">${esc(RANKS[rankOf(st.xp)][1])}</p></div></div><button class="btn ghost" data-go="avatars" style="margin-top:12px">Cambiar foto de perfil</button></section>
+  <div class="stack"><section class="calc"><div class="meav">${avSvg(myAv(),72)}<div><span class="eyebrow">Usuario</span><h2 style="margin:2px 0">${esc(me?me.username:'')}</h2><p class="muted" style="margin:0">${esc(me?me.tipo:'')}${me&&me.is_admin?' · Administrador':''}</p><p class="muted" style="margin:2px 0 0;font-size:.85rem">${esc(rankName(rankOf(st.xp)))}</p></div></div><button class="btn ghost" data-go="avatars" style="margin-top:12px">Cambiar foto de perfil</button><details class="tipochg"><summary>Cambiar mi perfil</summary><label class="fld" style="margin-top:10px"><span>¿Qué eres?</span><select id="mTipo">${TIPOS.concat(me&&!TIPOS.includes(me.tipo)?[me.tipo]:[]).map(t=>`<option ${me&&me.tipo===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label><button class="btn" id="mTipoOk">Guardar perfil</button><p class="muted" style="font-size:.8rem;margin:6px 0 0">Los nombres de los rangos cambian según tu perfil. Tu XP se mantiene.</p></details></section>
   <div class="stats"><div class="stat"><b class="mono">${st.xp.toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${st.answered}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${st.answered?Math.round(st.correct/st.answered*100):0}%</b><span>Aciertos</span></div></div>
   <p class="muted" style="font-size:.85rem">Tu progreso se guarda en tu cuenta: si cambias de celular, entra con el mismo usuario y lo recuperas.</p>
   ${me&&me.is_admin?`<button class="btn" data-go="admin">Panel de administración</button>`:''}
   ${reminderBox()}
   <button class="btn ghost" id="mOut">Cerrar sesión</button></div>`;
   document.getElementById('mOut').onclick=async()=>{await pushSync();if(lsGet('esp-push'))await pushOff(true).catch(()=>{});logout()};
+  document.getElementById('mTipoOk').onclick=async()=>{const t=document.getElementById('mTipo').value,b=document.getElementById('mTipoOk');b.disabled=true;try{await sb('profiles?id=eq.'+sess.uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{tipo:t}});setMe(Object.assign({},me,{tipo:t}));toast('Perfil actualizado');renderMe()}catch(e){b.disabled=false;toast('No se pudo guardar. Revisa tu conexión.')}};
   const ron=document.getElementById('rmon');if(ron)ron.onclick=pushOn;const rof=document.getElementById('rmoff');if(rof)rof.onclick=pushOff;
 }
 let admData=null,admSel=null;
@@ -2679,7 +2696,7 @@ function renderAdmin(){
       const tc={};p.forEach(u=>tc[u.tipo]=(tc[u.tipo]||0)+1);
       box.innerHTML=`<button class="btn ghost" data-go="reports">Reportes de preguntas</button><h1>Usuarios</h1><div class="stats"><div class="stat"><b class="mono">${p.length}</b><span>Cuentas</span></div><div class="stat"><b class="mono">${p.filter(u=>u.last_seen&&Date.now()-new Date(u.last_seen)<7*864e5).length}</b><span>Activos 7 d</span></div><div class="stat"><b class="mono">${a.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div></div>
       <p class="muted" style="font-size:.85rem">${Object.entries(tc).map(([t,n])=>esc(t)+': '+n).join(' · ')}</p>
-      <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="uav">${avSvg((pr.avatar&&AVMAP[pr.avatar])?pr.avatar:'stafi',38)}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
+      <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="uav">${avSvg((pr.avatar&&AVMAP[pr.avatar])?pr.avatar:'stafi',38)}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${esc(rankName(rankOf(u.xp||0),u.tipo))} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
       <button class="btn ghost" id="admRe">Actualizar</button>`;
       box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{admSel=b.dataset.u;renderAdmin();window.scrollTo(0,0)});
       document.getElementById('admRe').onclick=()=>{admData=null;renderAdmin()};
