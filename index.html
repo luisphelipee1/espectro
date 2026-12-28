@@ -250,6 +250,11 @@ p{margin:0}
 .gstrip span{font-size:.68rem;color:var(--muted);text-align:center;font-weight:700}
 .gstrip i{display:block;height:9px;border-radius:3px;border:1px solid var(--line);margin-bottom:2px}
 .glink{background:none;border:none;padding:8px 0;color:var(--violet);font-weight:700;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.stchart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:150px;align-items:end}
+.stbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;min-width:0}
+.stbar i{display:block;width:100%;min-height:2px;background:var(--violet);border-radius:4px 4px 0 0}
+.stv{font-size:.7rem;font-weight:700}.sta{font-size:.6rem;color:var(--muted)}.std{font-size:.62rem;color:var(--muted)}
+.brand{cursor:default;user-select:none;-webkit-user-select:none}
 /* tabbar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));display:flex;justify-content:center;z-index:5}
 .tabbar nav{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
@@ -1908,6 +1913,45 @@ function renderAbs(){
   T.querySelectorAll('[data-adrow]').forEach(r=>r.onclick=()=>{av={drug:r.dataset.adrow,seg:''};renderAbs();window.scrollTo(0,0)});
 }
 
+/* ================= CONTADOR DE VISITAS ================= */
+const CNT_B='https://abacus.jasoncameron.dev',CNT_NS='espectro-lphe1';
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function cntHit(k){try{fetch(CNT_B+'/hit/'+CNT_NS+'/'+k,{mode:'cors',cache:'no-store'}).catch(()=>{})}catch(e){}}
+function cntGet(k){return fetch(CNT_B+'/get/'+CNT_NS+'/'+k,{mode:'cors',cache:'no-store'}).then(r=>r.ok?r.json():{value:0}).then(j=>j&&typeof j.value==='number'?j.value:0).catch(()=>null)}
+(function track(){
+  if(lsGet('esp-notrack')==='1')return;
+  try{if(sessionStorage.getItem('esp-counted'))return;sessionStorage.setItem('esp-counted','1')}catch(e){}
+  const d=ymd(new Date());
+  cntHit('aperturas');cntHit('a-'+d);
+  if(!lsGet('esp-device')){lsSet('esp-device','1');cntHit('dispositivos')}
+  if(lsGet('esp-lastday')!==d){lsSet('esp-lastday',d);cntHit('d-'+d)}
+})();
+let brandTaps=[];
+document.addEventListener('click',e=>{if(!e.target.closest('.brand'))return;const t=Date.now();brandTaps=brandTaps.filter(x=>t-x<3000);brandTaps.push(t);if(brandTaps.length>=5){brandTaps=[];go('stats')}});
+function renderStats(){
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const noTrack=lsGet('esp-notrack')==='1';
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Solo administrador</span></div>
+  <div class="stack"><h1>Visitas</h1><p class="muted" style="font-size:.9rem">Cuenta aperturas de la app y dispositivos distintos. No guarda nombres ni datos personales.</p>
+  <div class="stats" id="stTot"><div class="stat"><b class="mono">…</b><span>Dispositivos</span></div><div class="stat"><b class="mono">…</b><span>Aperturas</span></div><div class="stat"><b class="mono">…</b><span>Hoy</span></div></div>
+  <section class="calc"><h3>Últimos 14 días</h3><p class="muted" style="font-size:.8rem">Barra: dispositivos distintos por día. Número chico: aperturas.</p><div id="stChart" class="stchart" aria-label="Dispositivos por día"></div></section>
+  <section class="calc"><h3>Este dispositivo</h3><p class="muted" style="font-size:.85rem">${noTrack?'Este celular no se está contando.':'Este celular se está contando. Si es el tuyo, desactívalo para que tus propias visitas no inflen los números.'}</p><button class="btn ghost" id="stTog">${noTrack?'Volver a contar este dispositivo':'No contar este dispositivo'}</button></section>
+  <p class="foot" id="stErr" hidden>No se pudo conectar con el contador. Revisa tu conexión e inténtalo de nuevo.</p></div>`;
+  document.getElementById('stTog').onclick=()=>{lsSet('esp-notrack',noTrack?'0':'1');toast(noTrack?'Este dispositivo se volverá a contar':'Este dispositivo ya no se cuenta');renderStats()};
+  const keys=['dispositivos','aperturas'].concat(days.map(d=>'d-'+ymd(d)),days.map(d=>'a-'+ymd(d)));
+  Promise.all(keys.map(cntGet)).then(v=>{
+    if(view!=='stats')return;
+    if(v.every(x=>x===null)){document.getElementById('stErr').hidden=false}
+    const n=x=>x==null?'—':x.toLocaleString('es-CL');
+    const dv=v.slice(2,16),av=v.slice(16,30);
+    document.getElementById('stTot').innerHTML=`<div class="stat"><b class="mono">${n(v[0])}</b><span>Dispositivos</span></div><div class="stat"><b class="mono">${n(v[1])}</b><span>Aperturas</span></div><div class="stat"><b class="mono">${n(dv[13])}</b><span>Hoy</span></div>`;
+    const mx=Math.max(1,...dv.map(x=>x||0));
+    document.getElementById('stChart').innerHTML=days.map((d,i)=>`<div class="stbar" title="${d.toLocaleDateString('es-CL')}: ${dv[i]||0} dispositivos, ${av[i]||0} aperturas"><span class="mono stv">${dv[i]||0}</span><i style="height:${Math.round((dv[i]||0)/mx*100)}%"></i><span class="mono sta">${av[i]||0}</span><span class="std">${d.getDate()}</span></div>`).join('');
+  });
+}
+
 function render(){
   renderTabs();
   if(view==='home')renderHome();
@@ -1921,6 +1965,7 @@ function render(){
   else if(view==='calc')renderCalc();
   else if(view==='pen')renderPen();
   else if(view==='abs')renderAbs();
+  else if(view==='stats')renderStats();
 }
 render();
 </script>
