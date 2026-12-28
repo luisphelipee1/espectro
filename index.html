@@ -2464,7 +2464,15 @@ function freshState(){return {xp:0,streak:0,lastDay:null,todayDate:today(),today
 function setMe(p){me=p?{id:p.id,username:p.username,tipo:p.tipo,is_admin:!!p.is_admin}:null;lsSet(PROF,JSON.stringify(me))}
 function adoptState(remote){st=Object.assign(freshState(),remote||{});if(st.todayDate!==today()){st.todayDate=today();st.todayXp=0}if(st.lastDay&&st.lastDay!==today()&&st.lastDay!==yesterday())st.streak=0;st.owner=sess.uid;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 async function doSignup(u,pw,tipo){
-  const j=await sbAuth('signup',{email:uMail(u),password:pw,data:{username:u,tipo}});
+  let j;
+  try{j=await sbAuth('signup',{email:uMail(u),password:pw,data:{username:u,tipo}})}
+  catch(e){
+    if(!/ya existe/.test(e.message))throw e;
+    // La cuenta quedó a medias en un intento anterior: si la contraseña coincide y no tiene perfil, se completa.
+    try{j=await sbAuth('token?grant_type=password',{email:uMail(u),password:pw})}catch(e2){throw e}
+    setSess(j);const ex=await sb('profiles?id=eq.'+sess.uid+'&select=id');
+    if(ex&&ex.length){logout(true);throw e}
+  }
   if(!j.access_token)throw new Error('La cuenta quedó esperando confirmación por correo. Hay que desactivar "Confirm email" en Supabase.');
   setSess(j);
   const local=(!st.owner&&st.xp>0)?st:freshState();adoptState(local);
