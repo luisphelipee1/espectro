@@ -307,6 +307,7 @@ p{margin:0}
 .fld textarea{font:inherit;font-size:.95rem;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
 .tipochg{margin-top:10px}.tipochg summary{cursor:pointer;color:var(--violet);font-weight:700;font-size:.9rem;padding:6px 0}
 .sp{font-style:italic}
+.chipsel{display:flex;gap:8px}.chipsel.wrap{flex-wrap:wrap}.csel{flex:1;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;color:var(--ink);white-space:nowrap}.chipsel.wrap .csel{flex:0 0 auto;font-size:.86rem}.csel small{color:var(--muted);font-weight:600;margin-left:2px}.csel.on{border-color:var(--violet);background:var(--violet-soft);color:var(--violet)}
 </style>
 
 <div class="app" id="app"></div>
@@ -1240,198 +1241,388 @@ const Q=[
 ];
 
 const S=[
-{s:'La ceftriaxona cubre Enterococcus faecalis.',v:false,e:'Todas las cefalosporinas carecen de actividad intrínseca contra enterococos.'},
-{s:'Ertapenem es activo contra Pseudomonas aeruginosa.',v:false,e:'Ertapenem no cubre Pseudomonas, Acinetobacter ni enterococo.'},
-{s:'La daptomicina es inactivada por el surfactante pulmonar.',v:true,e:'Por eso no se usa en neumonía no hematógena.'},
-{s:'El linezolid requiere ajuste de dosis por función renal.',v:false,e:'No requiere ajuste, aunque la trombocitopenia es más frecuente en insuficiencia renal.'},
-{s:'La vancomicina oral sirve para tratar una bacteremia.',v:false,e:'No se absorbe. Solo sirve para C. difficile, por acción luminal.'},
-{s:'Los betalactámicos son concentración-dependientes.',v:false,e:'Son tiempo-dependientes (%fT>CIM).'},
-{s:'La doxiciclina requiere ajuste en insuficiencia renal.',v:false,e:'Doxiciclina no se ajusta por función renal.'},
-{s:'La rifampicina puede usarse en monoterapia para S. aureus.',v:false,e:'La resistencia emerge rápido. Siempre en combinación, y en casos seleccionados (material protésico).'},
-{s:'Candida krusei es intrínsecamente resistente a fluconazol.',v:true,e:'Por eso la equinocandina es de elección.'},
-{s:'Las equinocandinas alcanzan buenas concentraciones urinarias.',v:false,e:'Su excreción urinaria es mínima.'},
-{s:'La cefazolina tiene muy baja reactividad cruzada con las penicilinas.',v:true,e:'Su cadena lateral R1 no se comparte con otros betalactámicos.'},
-{s:'Los carbapenémicos disminuyen los niveles de ácido valproico.',v:true,e:'Caída marcada y rápida; riesgo de crisis convulsivas.'},
-{s:'Klebsiella pneumoniae es intrínsecamente resistente a ampicilina.',v:true,e:'Produce la betalactamasa cromosómica SHV-1.'},
-{s:'Proteus mirabilis es intrínsecamente resistente a nitrofurantoína y colistina.',v:true,e:'También tiene CIM elevadas a tigeciclina.'},
-{s:'Serratia marcescens es intrínsecamente resistente a colistina.',v:true,e:'Igual que Proteus, Providencia, Morganella y Burkholderia.'},
-{s:'Ceftazidima-avibactam es activa contra productores de NDM.',v:false,e:'Avibactam no inhibe metalo-betalactamasas. Se combina con aztreonam.'},
-{s:'La tigeciclina es una buena opción para bacteremia.',v:false,e:'Concentraciones séricas bajas y advertencia de mortalidad de la FDA.'},
-{s:'El fluconazol cubre Aspergillus.',v:false,e:'Fluconazol no cubre mohos. Para aspergilosis: voriconazol o isavuconazol.'},
-{s:'La anfotericina B liposomal es menos nefrotóxica que la deoxicolato.',v:true,e:'Por eso se prefiere la formulación lipídica.'},
-{s:'El TMP-SMX puede causar hiperkalemia.',v:true,e:'Trimetoprim bloquea ENaC en el túbulo distal.'},
-{s:'El levofloxacino tiene biodisponibilidad oral cercana al 100%.',v:true,e:'Candidato ideal para paso precoz a vía oral.'},
-{s:'El calcio, magnesio y hierro aumentan la absorción de quinolonas.',v:false,e:'La reducen por quelación. Separar las dosis.'},
-{s:'Piperacilina-tazobactam cubre SAMR.',v:false,e:'Ningún betalactámico clásico cubre SAMR (excepto ceftarolina y ceftobiprol).'},
-{s:'Un hemocultivo con S. aureus puede considerarse contaminante.',v:false,e:'Siempre se trata como infección real hasta demostrar lo contrario.'},
-{s:'El cefepime puede causar neurotoxicidad, sobre todo en insuficiencia renal.',v:true,e:'Encefalopatía y mioclonías; ajustar dosis a la función renal.'},
-{s:'Linezolid con un ISRS aumenta el riesgo de síndrome serotoninérgico.',v:true,e:'Linezolid es un IMAO débil y reversible. Vigilar, aunque el riesgo absoluto es bajo.'},
-{s:'La azitromicina puede prolongar el intervalo QT.',v:true,e:'Precaución con otros fármacos que prolongan el QT y con hipokalemia.'},
-{s:'El metronidazol cubre anaerobios y también aerobios gramnegativos.',v:false,e:'Solo cubre anaerobios (y algunos protozoos).'},
-{s:'La clindamicina se agrega en fascitis necrotizante por S. pyogenes para inhibir la producción de toxinas.',v:true,e:'Inhibe la síntesis proteica y la producción de toxinas, independiente del inóculo.'},
-{s:'La fosfomicina oral es adecuada para pielonefritis con bacteremia.',v:false,e:'Fosfomicina oral solo para cistitis; no alcanza niveles séricos suficientes.'}
-,{s:'Vaborbactam inhibe la carbapenemasa OXA-48.',v:false,e:'Vaborbactam inhibe KPC, pero no OXA-48 ni MBL.'}
-,{s:'Relebactam inhibe metalo-betalactamasas.',v:false,e:'Relebactam cubre KPC y AmpC, no MBL ni OXA-48.'}
-,{s:'Cefiderocol es activo contra muchos productores de metalo-betalactamasas.',v:true,e:'Es estable frente a la mayoría de MBL, KPC y OXA-48.'}
-,{s:'Ceftolozano-tazobactam es activo contra Enterobacterales productores de KPC.',v:false,e:'Tazobactam no inhibe carbapenemasas.'}
-,{s:'El sulbactam tiene actividad intrínseca contra Acinetobacter baumannii.',v:true,e:'Se une a PBP1 y PBP3 de Acinetobacter. Por eso se combina con durlobactam.'}
-,{s:'El aztreonam es estable frente a metalo-betalactamasas.',v:true,e:'Las MBL no hidrolizan monobactámicos, pero las BLEE y AmpC sí; por eso se protege con avibactam.'}
-,{s:'El clearance renal aumentado puede dejar niveles subterapéuticos de betalactámicos.',v:true,e:'Frecuente en jóvenes, politraumatizados, TEC y sepsis temprana.'}
-,{s:'La hipoalbuminemia no influye en la farmacocinética de betalactámicos en pacientes críticos.',v:false,e:'En fármacos muy unidos a proteínas, como ceftriaxona, aumenta clearance y volumen de distribución.'}
-,{s:'La infusión extendida es una estrategia útil para aminoglucósidos.',v:false,e:'Los aminoglucósidos son concentración-dependientes: se buscan picos altos, no infusión prolongada.'}
-,{s:'Imipenem-relebactam es activo contra Klebsiella productora de KPC.',v:true,e:'Es una de las opciones preferidas para KPC.'}
-,{s:'Cefiderocol se administra en dosis de 2 g c/8 h en infusión de 3 horas.',v:true,e:'Con ajuste renal y aumento a c/6 h en clearance ≥120 mL/min.'}
-,{s:'La colistina en monoterapia es preferible a los nuevos betalactámicos para Enterobacterales resistentes a carbapenémicos.',v:false,e:'Los nuevos betalactámicos con inhibidor tienen mejor eficacia y menos nefrotoxicidad.'}
-
-,{s:'Aciclovir IV para encefalitis herpética se dosifica a 10 mg/kg c/8 h.',v:true,e:'Por 14–21 días, ajustado a función renal.'}
-,{s:'El valganciclovir debe tomarse con alimentos.',v:true,e:'La comida aumenta su biodisponibilidad.'}
-,{s:'Letermovir sirve para tratar la enfermedad por CMV establecida.',v:false,e:'Solo está aprobado como profilaxis.'}
-,{s:'Oseltamivir no requiere ajuste por función renal.',v:false,e:'Se ajusta con ClCr ≤60 mL/min.'}
-,{s:'Isavuconazol prolonga el intervalo QT.',v:false,e:'Lo acorta, a diferencia de los otros azoles.'}
-,{s:'La suspensión oral de posaconazol se absorbe mejor con comida grasa.',v:true,e:'Las tabletas de liberación retardada dependen menos de la comida.'}
-,{s:'La anfotericina B puede causar hipokalemia e hipomagnesemia.',v:true,e:'Por daño tubular. Reponer y controlar electrolitos.'}
-,{s:'Foscarnet puede causar hipocalcemia iónica.',v:true,e:'Quela calcio; puede dar parestesias y convulsiones.'}
-,{s:'La flucitosina en monoterapia es adecuada para la meningitis criptocócica.',v:false,e:'La resistencia aparece rápido. Siempre combinada con anfotericina B o fluconazol.'}
-,{s:'Voriconazol cubre mucormicosis.',v:false,e:'Los mucorales son resistentes. Usar anfotericina B liposomal, isavuconazol o posaconazol.'}
-,{s:'Ganciclovir y maribavir pueden combinarse para CMV refractario.',v:false,e:'Son antagónicos: maribavir bloquea la quinasa UL97 que activa al ganciclovir.'}
-,{s:'Baloxavir se administra en dosis única.',v:true,e:'40 mg si pesa 40–79 kg; 80 mg si pesa ≥80 kg. Evitar lácteos y cationes.'}
-
-,{s:'Las bacterias gramnegativas se ven violetas en la tinción de Gram.',v:false,e:'Se ven rosadas por la safranina; las grampositivas se ven violetas.'}
-,{s:'Staphylococcus es catalasa positivo.',v:true,e:'Streptococcus y Enterococcus son catalasa negativos.'}
-,{s:'Pseudomonas aeruginosa fermenta la lactosa.',v:false,e:'Es no fermentadora: colonias incoloras en MacConkey.'}
-,{s:'Listeria monocytogenes es un bacilo gramnegativo.',v:false,e:'Es un bacilo grampositivo.'}
-,{s:'Las esporas de C. difficile resisten el alcohol gel.',v:true,e:'Se necesita agua y jabón y desinfectantes esporicidas.'}
-,{s:'Una BLEE hidroliza cefoxitina.',v:false,e:'Las BLEE no hidrolizan cefamicinas; AmpC sí.'}
-,{s:'Enterobacter cloacae tiene AmpC cromosómica inducible.',v:true,e:'Igual que Klebsiella aerogenes y Citrobacter freundii.'}
-,{s:'Un D-test positivo indica resistencia inducible a clindamicina.',v:true,e:'Mediada por genes erm.'}
-,{s:'NDM es una carbapenemasa de clase A de Ambler.',v:false,e:'Es clase B, dependiente de zinc. KPC es clase A.'}
-,{s:'Aspergillus forma hifas septadas que se ramifican en ángulo agudo.',v:true,e:'Mucorales: hifas anchas, sin septos, en ángulo recto.'}
-,{s:'El beta-D-glucano detecta Mucorales.',v:false,e:'Los Mucorales y Cryptococcus dan beta-D-glucano negativo.'}
-,{s:'Levaduras en un hemocultivo pueden considerarse contaminación.',v:false,e:'Siempre se tratan como candidemia.'}
-
-,{s:'Abacavir se puede usar si el HLA-B*5701 es positivo, con monitorización.',v:false,e:'Está contraindicado de por vida.'}
-,{s:'El dolutegravir puede subir la creatinina sin reducir la filtración glomerular.',v:true,e:'Por inhibición de OCT2 en el túbulo.'}
-,{s:'Bictegravir puede usarse junto con rifampicina.',v:false,e:'Está contraindicado; se usa dolutegravir 50 mg c/12 h.'}
-,{s:'TAF tiene actividad contra la hepatitis B.',v:true,e:'Igual que TDF, FTC y 3TC.'}
-,{s:'La PrEP a demanda 2-1-1 está validada para exposición vaginal.',v:false,e:'Solo en hombres que tienen sexo con hombres.'}
-,{s:'Cobicistat y ritonavir inhiben potentemente el CYP3A4.',v:true,e:'Revisar interacciones con estatinas, corticoides inhalados, anticoagulantes y más.'}
-,{s:'Con carga viral indetectable sostenida no hay transmisión sexual del VIH.',v:true,e:'Indetectable = Intransmisible.'}
-,{s:'En meningitis criptocócica se inicia el TARV el mismo día del diagnóstico.',v:false,e:'Se difiere 4–6 semanas (ensayo COAT).'}
-
-,{s:'La vacuna BCG altera el resultado del IGRA.',v:false,e:'Altera el PPD, no el IGRA.'}
-,{s:'La rifampicina reduce los niveles de warfarina y de anticonceptivos hormonales.',v:true,e:'Es un inductor muy potente de CYP3A4, 2C9 y P-gp.'}
-,{s:'Isoniazida y rifampicina requieren ajuste en hemodiálisis.',v:false,e:'Se ajustan pirazinamida y etambutol.'}
-,{s:'El etambutol puede causar neuritis óptica.',v:true,e:'Controlar agudeza visual y discriminación de colores.'}
-,{s:'Mycobacterium bovis BCG es sensible a pirazinamida.',v:false,e:'Es intrínsecamente resistente.'}
-,{s:'Xpert MTB/RIF detecta resistencia a isoniazida.',v:false,e:'Solo detecta resistencia a rifampicina (rpoB). Xpert MTB/XDR detecta isoniazida y fluoroquinolonas.'}
-,{s:'BPaLM dura 6 meses.',v:true,e:'Bedaquilina, pretomanid, linezolid y moxifloxacino.'}
-,{s:'Las micobacterias no tuberculosas se transmiten habitualmente de persona a persona.',v:false,e:'Se adquieren del ambiente.'}
-,{s:'Un macrólido solo es un tratamiento aceptable para MAC pulmonar.',v:false,e:'Selecciona resistencia rápidamente.'}
-,{s:'M. abscessus puede tener resistencia inducible a macrólidos por erm(41).',v:true,e:'Requiere incubación de 14 días para detectarla.'}
-,{s:'M. marinum crece mejor a 30–32 °C.',v:true,e:'Hay que avisar al laboratorio para incubar a esa temperatura.'}
-,{s:'Las adenopatías cervicales por MNT en niños se tratan de elección con 12 meses de antibióticos.',v:false,e:'Escisión quirúrgica completa.'}
-
-,{s:'La dosis de carga de un antimicrobiano se reduce en insuficiencia renal.',v:false,e:'La carga depende del volumen de distribución, no del clearance.'}
-,{s:'Los aminoglucósidos tienen efecto post-antibiótico prolongado contra gramnegativos.',v:true,e:'Por eso toleran intervalos largos.'}
-,{s:'En sepsis, el volumen de distribución de los betalactámicos tiende a disminuir.',v:false,e:'Aumenta por fluidos y fuga capilar.'}
-,{s:'Un paciente en TRRC debe dosificarse con meropenem igual que un paciente anúrico sin diálisis.',v:false,e:'La TRRC remueve meropenem; se necesitan dosis mayores.'}
-,{s:'La procalcitonina puede usarse para suspender antimicrobianos de forma segura en la UCI.',v:true,e:'Ensayo SAPS.'}
-,{s:'Los azoles aumentan la neurotoxicidad de la vincristina.',v:true,e:'Inhiben su metabolismo por CYP3A4.'}
-,{s:'El TMP-SMX se inicia antes del injerto en todos los TPH.',v:false,e:'Suele iniciarse después del injerto por mielotoxicidad.'}
-,{s:'Letermovir es mielotóxico.',v:false,e:'Esa es una ventaja frente a ganciclovir.'}
-,{s:'Las vacunas vivas pueden darse 6 meses después de un TPH.',v:false,e:'Regla 2-1-8: al menos 24 meses.'}
-,{s:'Un paciente en eculizumab tiene un riesgo muy alto de enfermedad meningocócica.',v:true,e:'Incluso estando vacunado.'}
-
-,{s:'POET incluyó pacientes con endocarditis por SAMR.',v:false,e:'No incluyó ningún SAMR.'}
-,{s:'En POET, los esquemas orales usaban dos antibióticos de distinta familia.',v:true,e:'Para evitar monoterapia de hecho.'}
-,{s:'OVIVA mostró menos complicaciones de catéter con la vía oral.',v:true,e:'1,0% vs 9,4%.'}
-,{s:'OVIVA solo incluyó osteomielitis sin material protésico.',v:false,e:'~61% tenía material de osteosíntesis o prótesis.'}
-,{s:'SABATO incluyó bacteriemias por S. aureus con foco profundo.',v:false,e:'Solo bajo riesgo, sin foco profundo.'}
-,{s:'En SABATO, el primer fármaco oral de elección fue TMP-SMX.',v:true,e:'160/800 mg c/12 h.'}
-
-,{s:'CTX-M representa más del 95% de las BLEE.',v:true,e:'El clon E. coli ST131 domina la diseminación comunitaria.'}
-,{s:'Cefepime-enmetazobactam es activo contra KPC.',v:false,e:'Solo contra BLEE.'}
-,{s:'Aztreonam-avibactam es activo contra Enterobacterales productores de NDM.',v:true,e:'Aztreonam resiste a la MBL y avibactam lo protege de las serina-betalactamasas.'}
-,{s:'Meropenem-vaborbactam es activo contra OXA-48.',v:false,e:'Vaborbactam no inhibe OXA-48.'}
-,{s:'Las infecciones resistentes requieren tratamientos más largos.',v:false,e:'La duración es la misma que con organismos sensibles.'}
-,{s:'NDM es una enzima dependiente de zinc.',v:true,e:'Por eso el EDTA la inhibe in vitro.'}
-,{s:'Sulbactam-durlobactam está diseñado para Acinetobacter baumannii resistente a carbapenémicos.',v:true,e:'Se combina con imipenem o meropenem.'}
-,{s:'La combinación de un betalactámico nuevo con colistina mejora la supervivencia en P. aeruginosa DTR.',v:false,e:'La revisión no encontró beneficio en supervivencia con la combinación.'}
-
-,{s:'CACTUS fue un ensayo clínico aleatorizado.',v:false,e:'Fue observacional, retrospectivo y pareado.'}
-,{s:'En CACTUS, la ventaja de ceftolozano-tazobactam se vio sobre todo en neumonía.',v:true,e:'En bacteriemia no hubo diferencia.'}
-,{s:'La dosis de ceftolozano-tazobactam para neumonía nosocomial es 3 g c/8 h.',v:true,e:'1,5 g c/8 h es para infección urinaria o intraabdominal.'}
-,{s:'El metaanálisis de Li 2026 mostró menor mortalidad con ceftolozano-tazobactam.',v:false,e:'Sin diferencia en mortalidad ajustada; sí menos recurrencia.'}
-,{s:'Ceftazidima-avibactam alcanza en el ELF concentraciones cercanas al 30% de las séricas.',v:true,e:'Podría ser relevante en neumonía.'}
-,{s:'La resistencia emergente fue rara con ambos fármacos.',v:false,e:'Ocurrió en ~22–23% en CACTUS.'}
-
-,{s:'Los betalactámicos penetran muy bien en la próstata no inflamada.',v:false,e:'Penetran poco; las quinolonas y TMP-SMX lo hacen mejor.'}
-,{s:'El masaje prostático está indicado en la prostatitis aguda.',v:false,e:'Está contraindicado; un tacto suave sí es útil.'}
-,{s:'La prostatitis bacteriana aguda se trata al menos 2 semanas.',v:true,e:'7 días fueron inferiores a 14 en hombres con ITU febril.'}
-,{s:'Enterococcus es un agente frecuente en la prostatitis crónica.',v:true,e:'Cerca del 40% de los aislados en series.'}
-,{s:'El PSA es útil para diagnosticar prostatitis.',v:false,e:'Es poco sensible y la EAU no lo recomienda.'}
-,{s:'Un absceso prostático de 3 cm suele requerir drenaje.',v:true,e:'Sobre 2 cm se recomienda drenar.'}
-
-,{s:'La dexametasona debe suspenderse si se confirma Listeria.',v:true,e:'Se asoció a más mortalidad en neurolisteriosis.'}
-,{s:'La ceftriaxona cubre Listeria monocytogenes.',v:false,e:'Las cefalosporinas no la cubren: se agrega ampicilina.'}
-,{s:'La dosis de ceftriaxona en meningitis es 2 g c/12 h.',v:true,e:'El doble de lo habitual.'}
-,{s:'Se debe esperar la TAC antes de iniciar antibióticos.',v:false,e:'Hemocultivos, dexametasona y antibióticos primero.'}
-,{s:'El imipenem es el carbapenémico de elección en meningitis.',v:false,e:'Meropenem, por menor riesgo de convulsiones.'}
-,{s:'El TMP-SMX tiene buena penetración al LCR.',v:true,e:'Alternativa en Listeria con alergia a penicilina.'}
-
-,{s:'La fosfomicina oral se sugiere para cistitis por K. pneumoniae BLEE.',v:false,e:'Solo E. coli: Klebsiella suele portar fosA.'}
-,{s:'Cefepime se sugiere para infecciones invasivas por BLEE si es sensible.',v:false,e:'Se sugiere evitarlo incluso si es sensible.'}
-,{s:'En infecciones por BLEE en pacientes críticos se prefiere meropenem sobre ertapenem.',v:true,e:'Por la alta unión a proteínas del ertapenem.'}
-,{s:'Serratia marcescens tiene alto riesgo de AmpC inducible clínicamente significativa.',v:false,e:'Menos de 5%: se trata según el antibiograma.'}
-,{s:'Cefepime es preferido para Enterobacter cloacae con CIM ≤8 sin BLEE identificada.',v:true,e:'Estable frente a AmpC.'}
-,{s:'KPC hidroliza el mecilinam.',v:true,e:'Sensibilidad de 0% en KPC.'}
-,{s:'Meropenem-vaborbactam es preferido para OXA-48.',v:false,e:'Preferido: ceftazidima-avibactam.'}
-,{s:'La combinación de rutina con aminoglucósido mejora la sobrevida en KPC.',v:false,e:'74% vs 75%, sin diferencia.'}
-,{s:'Ceftolozano-tazobactam es el preferido para neumonía por P. aeruginosa DTR.',v:true,e:'Mejor exposición en el ELF.'}
-,{s:'Sulbactam-durlobactam se combina con imipenem o meropenem para CRAB.',v:true,e:'Unión complementaria a PBP.'}
-,{s:'El durlobactam inhibe NDM.',v:false,e:'No inhibe enzimas de clase B.'}
-,{s:'TMP-SMX en monoterapia es preferido para bacteriemia por Stenotrophomonas.',v:false,e:'Cefiderocol en monoterapia es el preferido; TMP-SMX solo en combinación.'}
-
-,{s:'La ceftriaxona necesita ajuste en la insuficiencia renal.',v:false,e:'Tiene eliminación biliar y renal: no se ajusta por función renal.'}
-,{s:'El linezolid puede causar síndrome serotoninérgico con ISRS.',v:true,e:'Es un inhibidor débil de la MAO. Vigilar si se combina con antidepresivos serotoninérgicos.'}
-,{s:'La daptomicina sirve para la neumonía por SAMR.',v:false,e:'El surfactante pulmonar la inactiva.'}
-,{s:'La tigeciclina es una buena opción para la bacteriemia.',v:false,e:'Sus concentraciones séricas son bajas por su gran volumen de distribución.'}
-,{s:'Las equinocandinas son la mejor opción para la candiduria.',v:false,e:'Casi no se eliminan por la orina. Se usa fluconazol.'}
-,{s:'El voriconazol cubre mucorales.',v:false,e:'Para mucorales: anfotericina liposomal, isavuconazol o posaconazol.'}
-,{s:'El aztreonam es estable frente a las metalo-betalactamasas.',v:true,e:'Por eso se combina con avibactam, que protege frente a las BLEE y AmpC que suelen acompañar.'}
-,{s:'Ceftazidima-avibactam cubre NDM.',v:false,e:'El avibactam no inhibe las metalo-betalactamasas.'}
-,{s:'Meropenem-vaborbactam sirve para OXA-48.',v:false,e:'El vaborbactam no inhibe OXA-48. Se prefiere ceftazidima-avibactam.'}
-,{s:'El ertapenem cubre Pseudomonas.',v:false,e:'Ni Pseudomonas ni Acinetobacter ni enterococos.'}
-,{s:'La nitrofurantoína sirve para la pielonefritis.',v:false,e:'Solo alcanza concentraciones útiles en la vejiga.'}
-,{s:'Un hisopado nasal de SAMR negativo permite suspender la vancomicina en neumonía.',v:true,e:'Su valor predictivo negativo es mayor al 95%.'}
-,{s:'Siete días de tratamiento bastan en la bacteriemia por gramnegativos no complicada.',v:true,e:'Ensayos de Yahav y BALANCE.'}
-,{s:'La bacteriemia por S. aureus puede tratarse 7 días siempre.',v:false,e:'Mínimo 14 días desde el primer hemocultivo negativo en la no complicada; 4–6 semanas en la complicada.'}
-,{s:'Un solo hemocultivo positivo con S. aureus siempre se trata.',v:true,e:'S. aureus nunca se considera contaminante.'}
-,{s:'La rifampicina se puede usar en monoterapia contra S. aureus.',v:false,e:'La resistencia aparece muy rápido. Siempre combinada.'}
-,{s:'La dexametasona se da antes o junto con la primera dosis de antibiótico en la meningitis.',v:true,e:'Si se da después, el beneficio disminuye.'}
-,{s:'Los corticoides se recomiendan en la meningitis criptocócica.',v:false,e:'Empeoraron los resultados en un ensayo aleatorio.'}
-,{s:'La TARV debe iniciarse de inmediato en la meningitis criptocócica.',v:false,e:'Se difiere 4–6 semanas por riesgo de síndrome de reconstitución inmune.'}
-,{s:'En la neumonía por Pneumocystis con PaO2 <70 mmHg se agregan corticoides.',v:true,e:'Prednisona por 21 días en dosis decrecientes.'}
-,{s:'La azitromicina en monoterapia sirve para el MAC pulmonar.',v:false,e:'Selecciona resistencia a macrólidos. Siempre con etambutol y rifampicina.'}
-,{s:'La rifampicina disminuye los niveles de dolutegravir.',v:true,e:'Se usa dolutegravir 50 mg c/12 h junto a rifampicina.'}
-,{s:'La bedaquilina prolonga el QT.',v:true,e:'Requiere ECG basal y seriado.'}
-,{s:'El etambutol puede causar neuritis óptica.',v:true,e:'Control de agudeza visual y visión de colores.'}
-,{s:'El oseltamivir solo sirve si se inicia en las primeras 48 h en hospitalizados.',v:false,e:'En hospitalizados se inicia siempre, sin importar el tiempo de evolución.'}
-,{s:'El letermovir previene el HSV.',v:false,e:'No tiene actividad contra HSV ni VZV: se mantiene aciclovir.'}
-,{s:'La glecaprevir/pibrentasvir sirve en la cirrosis descompensada.',v:false,e:'Los inhibidores de proteasa están contraindicados en Child-Pugh B y C.'}
-,{s:'Sofosbuvir con amiodarona puede causar bradicardia grave.',v:true,e:'Está contraindicado combinarlos.'}
-,{s:'Anti-HBs positivo solo indica vacunación previa.',v:true,e:'Si además hay anti-HBc positivo, indica infección pasada resuelta.'}
-,{s:'Se recomienda tamizaje de VHC al menos una vez en todo adulto.',v:true,e:'Y en cada embarazo (CDC 2020).'}
-,{s:'El NNT es el inverso de la reducción relativa del riesgo.',v:false,e:'Es el inverso de la reducción absoluta.'}
-,{s:'Un intervalo de confianza de una razón que incluye 1 indica diferencia no significativa.',v:true,e:'Para diferencias absolutas, el valor nulo es 0.'}
-,{s:'La sensibilidad de una prueba depende de la prevalencia.',v:false,e:'Los valores predictivos dependen de la prevalencia; la sensibilidad y la especificidad no.'}
-,{s:'La ceftriaxona es segura en neonatos con hiperbilirrubinemia.',v:false,e:'Desplaza la bilirrubina de la albúmina. Se usa cefotaxima o cefepime.'}
-,{s:'La vacuna Shingrix está contraindicada en inmunosuprimidos.',v:false,e:'No es viva: se recomienda en inmunosuprimidos desde los 19 años.'}
-,{s:'La cefazolina puede usarse en profilaxis aunque haya alergia a penicilina sin anafilaxia.',v:true,e:'Su cadena lateral es distinta a la de las penicilinas.'}
-,{s:'El voriconazol tiene cinética lineal.',v:false,e:'Es no lineal y depende del CYP2C19: requiere TDM.'}
-,{s:'El posaconazol en tabletas de liberación retardada se absorbe mejor que la suspensión.',v:true,e:'La suspensión necesita comida grasa y acidez gástrica.'}
-,{s:'Candida auris suele ser sensible a fluconazol.',v:false,e:'Más del 90% es resistente. Se trata con equinocandinas.'}
-,{s:'La colistina es un profármaco que se elimina por vía renal.',v:true,e:'Por eso sirve mejor que la polimixina B para la ITU.'}
+{id:'s1',t:'Antibacterianos',s:'La ceftriaxona cubre Enterococcus faecalis.',v:false,e:'Ninguna cefalosporina tiene actividad útil contra enterococos.'},
+{id:'s2',t:'Antibacterianos',s:'El ertapenem cubre Pseudomonas aeruginosa.',v:false,e:'El ertapenem no cubre Pseudomonas, Acinetobacter ni enterococos. Meropenem e imipenem sí cubren Pseudomonas.'},
+{id:'s3',t:'Antibacterianos',s:'La daptomicina sirve para tratar una neumonía por Staphylococcus aureus.',v:false,e:'El surfactante pulmonar la inactiva. Sí sirve en émbolos sépticos pulmonares de origen hematógeno.'},
+{id:'s4',t:'Antibacterianos',s:'El linezolid necesita ajuste de dosis en la insuficiencia renal.',v:false,e:'No se ajusta, aunque la trombocitopenia es más frecuente en la falla renal.'},
+{id:'s5',t:'Antibacterianos',s:'La vancomicina oral sirve para tratar una bacteriemia.',v:false,e:'No se absorbe en el intestino. Solo sirve para la colitis por Clostridioides difficile.'},
+{id:'s6',t:'Antibacterianos',s:'La doxiciclina necesita ajuste de dosis en la insuficiencia renal.',v:false,e:'Se elimina principalmente por vía no renal: no se ajusta.'},
+{id:'s7',t:'Antibacterianos',s:'La ceftriaxona necesita ajuste de dosis en la insuficiencia renal.',v:false,e:'Tiene eliminación biliar y renal, así que no se ajusta por función renal.'},
+{id:'s8',t:'Antibacterianos',s:'La rifampicina se puede usar sola para tratar Staphylococcus aureus.',v:false,e:'La resistencia aparece en días. Siempre va combinada, y sobre todo cuando hay material protésico.'},
+{id:'s9',t:'Antibacterianos',s:'La cefazolina tiene muy baja reactividad cruzada con las penicilinas.',v:true,e:'Su cadena lateral no se parece a la de ningún otro betalactámico de uso habitual.'},
+{id:'s10',t:'Antibacterianos',s:'Los carbapenémicos bajan mucho los niveles de ácido valproico.',v:true,e:'La caída es rápida y puede provocar convulsiones. Conviene evitar la combinación o cambiar el antiepiléptico.'},
+{id:'s11',t:'Antibacterianos',s:'El cotrimoxazol (trimetoprim-sulfametoxazol) puede subir el potasio.',v:true,e:'El trimetoprim actúa en el riñón como un diurético ahorrador de potasio (parecido a la amilorida).'},
+{id:'s12',t:'Antibacterianos',s:'El levofloxacino oral se absorbe casi al 100%.',v:true,e:'Por eso es un buen candidato para pasar temprano de vía intravenosa a oral.'},
+{id:'s13',t:'Antibacterianos',s:'El calcio, el magnesio y el hierro mejoran la absorción de las quinolonas.',v:false,e:'La reducen mucho porque forman complejos con ellas. Hay que separar las dosis.'},
+{id:'s14',t:'Antibacterianos',s:'Piperacilina-tazobactam cubre Staphylococcus aureus resistente a meticilina.',v:false,e:'Ningún betalactámico clásico cubre este germen. Las excepciones son ceftarolina y ceftobiprol.'},
+{id:'s15',t:'Antibacterianos',s:'El cefepime puede causar encefalopatía, sobre todo en la insuficiencia renal.',v:true,e:'Produce confusión, mioclonías y hasta estado epiléptico no convulsivo si no se ajusta la dosis.'},
+{id:'s16',t:'Antibacterianos',s:'El linezolid junto con un antidepresivo serotoninérgico puede causar síndrome serotoninérgico.',v:true,e:'El linezolid inhibe débilmente la monoaminooxidasa. El riesgo real es bajo, pero hay que vigilar.'},
+{id:'s17',t:'Antibacterianos',s:'La azitromicina puede prolongar el intervalo QT del electrocardiograma.',v:true,e:'Cuidado con otros fármacos que lo prolongan y con el potasio o el magnesio bajos.'},
+{id:'s18',t:'Antibacterianos',s:'El metronidazol cubre anaerobios y también bacilos gramnegativos aerobios.',v:false,e:'Solo cubre anaerobios y algunos protozoos. Por eso se combina, por ejemplo, con ceftriaxona.'},
+{id:'s19',t:'Antibacterianos',s:'En la fascitis necrotizante por estreptococo se agrega clindamicina para frenar la producción de toxinas.',v:true,e:'Al inhibir la síntesis de proteínas bloquea la toxina, aunque haya muchas bacterias.'},
+{id:'s20',t:'Antibacterianos',s:'La fosfomicina oral sirve para una pielonefritis con bacteriemia.',v:false,e:'La fosfomicina oral alcanza niveles útiles solo en la vejiga: se usa en cistitis.'},
+{id:'s21',t:'Antibacterianos',s:'La nitrofurantoína sirve para tratar una pielonefritis.',v:false,e:'Solo alcanza concentraciones útiles en la orina de la vejiga, no en el riñón ni en la sangre.'},
+{id:'s22',t:'Antibacterianos',s:'La tigeciclina es una buena opción para tratar una bacteriemia.',v:false,e:'Sus niveles en sangre son muy bajos porque se distribuye mucho a los tejidos. La FDA advirtió mayor mortalidad.'},
+{id:'s23',t:'Antibacterianos',s:'Las tetraciclinas como la doxiciclina están prohibidas en cualquier niño menor de 8 años.',v:false,e:'Los cursos cortos de doxiciclina (menos de 21 días) se aceptan, por ejemplo en rickettsiosis. La tinción dental se asociaba a la tetraciclina antigua.'},
+{id:'s24',t:'Antibacterianos',s:'La gentamicina se puede dar en una sola dosis diaria para la mayoría de las infecciones por gramnegativos.',v:true,e:'Aprovecha el peak alto y el efecto que persiste después de la dosis, con menos toxicidad renal.'},
+{id:'s25',t:'Antibacterianos',s:'Los aminoglucósidos tienen buena actividad en abscesos con pH ácido y poco oxígeno.',v:false,e:'Pierden actividad en medio ácido y sin oxígeno. No sirven solos en un absceso.'},
+{id:'s26',t:'Antibacterianos',s:'La clindamicina es uno de los antibióticos más asociados a Clostridioides difficile.',v:true,e:'Junto con las quinolonas, las cefalosporinas de tercera generación y los carbapenémicos.'},
+{id:'s27',t:'Antibacterianos',s:'La ceftarolina cubre Staphylococcus aureus resistente a meticilina.',v:true,e:'Se une a la PBP2a, la proteína que da la resistencia a meticilina.'},
+{id:'s28',t:'Antibacterianos',s:'La ceftarolina cubre Pseudomonas aeruginosa.',v:false,e:'Su espectro gramnegativo es parecido al de la ceftriaxona.'},
+{id:'s29',t:'Antibacterianos',s:'La amoxicilina-clavulánico cubre anaerobios.',v:true,e:'El clavulánico inhibe las betalactamasas de muchos anaerobios, como Bacteroides.'},
+{id:'s30',t:'Antibacterianos',s:'El moxifloxacino es una buena opción para una infección urinaria.',v:false,e:'Se elimina poco por la orina. Para infección urinaria se usan ciprofloxacino o levofloxacino.'},
+{id:'s31',t:'Antibacterianos',s:'Las quinolonas se asocian a tendinitis y rotura del tendón de Aquiles.',v:true,e:'El riesgo aumenta con la edad, los corticoides y el trasplante.'},
+{id:'s32',t:'Antibacterianos',s:'Las quinolonas pueden causar hipoglicemia o hiperglicemia.',v:true,e:'Sobre todo en adultos mayores y diabéticos con hipoglicemiantes.'},
+{id:'s33',t:'Antibacterianos',s:'El aztreonam se puede usar en un paciente con anafilaxia a penicilina.',v:true,e:'La reactividad cruzada es mínima. La excepción es la alergia a ceftazidima, con la que comparte cadena lateral.'},
+{id:'s34',t:'Antibacterianos',s:'La nafcilina o cloxacilina requiere ajuste de dosis en la insuficiencia renal.',v:false,e:'Se eliminan sobre todo por vía hepática y biliar.'},
+{id:'s35',t:'Antibacterianos',s:'La vancomicina infundida rápido puede causar enrojecimiento de la parte superior del cuerpo.',v:true,e:'Es una liberación de histamina, no una alergia. Se maneja infundiendo más lento.'},
+{id:'s36',t:'Antibacterianos',s:'La daptomicina puede subir la creatina quinasa (CK) y causar daño muscular.',v:true,e:'Se controla la CK cada semana y se suspenden las estatinas si es posible.'},
+{id:'s37',t:'Antibacterianos',s:'El uso prolongado de linezolid puede causar neuropatía periférica y óptica.',v:true,e:'Aparece sobre todo con más de 4 semanas de uso. También produce mielosupresión.'},
+{id:'s38',t:'Antibacterianos',s:'La ceftriaxona puede formar barro biliar.',v:true,e:'Precipita con el calcio en la vesícula, sobre todo con dosis altas y en niños.'},
+{id:'s39',t:'Antibacterianos',s:'La colistina y la polimixina B son nefrotóxicas y neurotóxicas.',v:true,e:'Por eso se reservan cuando no hay alternativas mejores.'},
+{id:'s40',t:'Antibacterianos',s:'La colistina es un profármaco que se elimina por el riñón.',v:true,e:'Por eso sirve mejor que la polimixina B en las infecciones urinarias.'},
+{id:'s41',t:'Antibacterianos',s:'El cotrimoxazol penetra bien al sistema nervioso central.',v:true,e:'Es la alternativa en Listeria y Nocardia cuando hay alergia a betalactámicos.'},
+{id:'s42',t:'Antibacterianos',s:'La amikacina inhalada reemplaza a la amikacina intravenosa en la neumonía asociada a ventilación.',v:false,e:'Los antibióticos inhalados solo se agregan a la terapia intravenosa, y solo en gérmenes muy resistentes.'},
+{id:'s43',t:'Antibacterianos',s:'La dalbavancina se puede administrar una vez por semana o incluso en dosis única.',v:true,e:'Su vida media es de unas dos semanas. Se usa en piel y partes blandas y como consolidación en osteomielitis.'},
+{id:'s44',t:'Antibacterianos',s:'El metronidazol con alcohol puede causar un efecto antabus.',v:true,e:'La evidencia es débil, pero se suele recomendar evitar el alcohol durante el tratamiento.'},
+{id:'s45',t:'Antibacterianos',s:'La rifampicina tiñe de naranja la orina, las lágrimas y los lentes de contacto blandos.',v:true,e:'Es inofensivo, pero hay que avisarle al paciente.'},
+{id:'s46',t:'Resistencia',s:'Ceftazidima-avibactam cubre las bacterias productoras de NDM.',v:false,e:'NDM es una metalo-betalactamasa y el avibactam no la inhibe. Se combina con aztreonam o se usa aztreonam-avibactam.'},
+{id:'s47',t:'Resistencia',s:'El vaborbactam inhibe la carbapenemasa OXA-48.',v:false,e:'Inhibe KPC, pero no OXA-48 ni las metalo-betalactamasas. Para OXA-48 se prefiere ceftazidima-avibactam.'},
+{id:'s48',t:'Resistencia',s:'El relebactam inhibe las metalo-betalactamasas.',v:false,e:'Inhibe KPC y AmpC, pero no las metalo-betalactamasas ni OXA-48.'},
+{id:'s49',t:'Resistencia',s:'El cefiderocol es estable frente a la mayoría de las carbapenemasas, incluidas las metalo-betalactamasas.',v:true,e:'Entra a la bacteria usando los transportadores de hierro y resiste a KPC, OXA-48, NDM y VIM.'},
+{id:'s50',t:'Resistencia',s:'Ceftolozano-tazobactam sirve contra Klebsiella productora de KPC.',v:false,e:'El tazobactam no inhibe carbapenemasas. Su fortaleza es Pseudomonas resistente.'},
+{id:'s51',t:'Resistencia',s:'El sulbactam tiene actividad propia contra Acinetobacter baumannii.',v:true,e:'Se une a las proteínas de pared de Acinetobacter. El durlobactam lo protege de sus betalactamasas.'},
+{id:'s52',t:'Resistencia',s:'El aztreonam resiste a las metalo-betalactamasas.',v:true,e:'Pero las BLEE y AmpC que suelen acompañar a NDM sí lo destruyen; por eso se protege con avibactam.'},
+{id:'s53',t:'Resistencia',s:'Imipenem-relebactam sirve contra Klebsiella productora de KPC.',v:true,e:'Es una de las opciones preferidas, junto con meropenem-vaborbactam y ceftazidima-avibactam.'},
+{id:'s54',t:'Resistencia',s:'La colistina sola es mejor que los nuevos betalactámicos para Enterobacterales resistentes a carbapenémicos.',v:false,e:'Los nuevos betalactámicos con inhibidor son más eficaces y mucho menos nefrotóxicos.'},
+{id:'s55',t:'Resistencia',s:'Una BLEE (betalactamasa de espectro extendido) destruye la cefoxitina.',v:false,e:'Las BLEE no afectan a las cefamicinas como la cefoxitina; las AmpC sí.'},
+{id:'s56',t:'Resistencia',s:'Enterobacter cloacae tiene una betalactamasa AmpC que puede activarse durante el tratamiento.',v:true,e:'También Klebsiella aerogenes y Citrobacter freundii. Por eso se prefiere cefepime a ceftriaxona en infecciones graves.'},
+{id:'s57',t:'Resistencia',s:'Un test D positivo indica que la clindamicina puede fallar aunque el antibiograma la informe sensible.',v:true,e:'Detecta resistencia inducible por genes erm. En ese caso se informa clindamicina como resistente.'},
+{id:'s58',t:'Resistencia',s:'NDM es una carbapenemasa de clase A.',v:false,e:'Es de clase B (metalo-betalactamasa), dependiente de zinc. KPC sí es de clase A.'},
+{id:'s59',t:'Resistencia',s:'Las metalo-betalactamasas necesitan zinc para funcionar.',v:true,e:'Por eso el EDTA, que atrapa el zinc, las inhibe en las pruebas de laboratorio.'},
+{id:'s60',t:'Resistencia',s:'La enzima CTX-M es la BLEE más frecuente en el mundo.',v:true,e:'Se disemina sobre todo en E. coli de la comunidad, en particular en el clon ST131.'},
+{id:'s61',t:'Resistencia',s:'Cefepime-enmetazobactam sirve contra bacterias productoras de KPC.',v:false,e:'El enmetazobactam inhibe BLEE, no carbapenemasas.'},
+{id:'s62',t:'Resistencia',s:'Aztreonam-avibactam sirve contra Enterobacterales productores de NDM.',v:true,e:'El aztreonam resiste a NDM y el avibactam lo protege de las BLEE y AmpC acompañantes.'},
+{id:'s63',t:'Resistencia',s:'Las infecciones por bacterias resistentes requieren tratamientos más largos.',v:false,e:'La duración es la misma que con bacterias sensibles; lo que cambia es el fármaco.'},
+{id:'s64',t:'Resistencia',s:'Sulbactam-durlobactam está diseñado para Acinetobacter baumannii resistente a carbapenémicos.',v:true,e:'Se administra junto con imipenem o meropenem.'},
+{id:'s65',t:'Resistencia',s:'El durlobactam inhibe las metalo-betalactamasas como NDM.',v:false,e:'No inhibe enzimas de clase B. Si hay NDM, se necesitan esquemas sin sulbactam.'},
+{id:'s66',t:'Resistencia',s:'Para bacteriemia por BLEE se recomienda piperacilina-tazobactam si el antibiograma la informa sensible.',v:false,e:'En el ensayo MERINO tuvo más mortalidad que meropenem. Se prefiere un carbapenémico.'},
+{id:'s67',t:'Resistencia',s:'En un paciente crítico con infección por BLEE se prefiere meropenem sobre ertapenem.',v:true,e:'El ertapenem se une mucho a la albúmina y su exposición baja en críticos con albúmina baja.'},
+{id:'s68',t:'Resistencia',s:'Para la cistitis por E. coli productora de BLEE siempre hace falta un carbapenémico.',v:false,e:'Nitrofurantoína, fosfomicina o cotrimoxazol (si es sensible) suelen ser suficientes.'},
+{id:'s69',t:'Resistencia',s:'La fosfomicina oral se recomienda en la cistitis por Klebsiella pneumoniae productora de BLEE.',v:false,e:'La guía la sugiere solo para E. coli. Klebsiella suele tener una enzima (FosA) que la inactiva.'},
+{id:'s70',t:'Resistencia',s:'Serratia marcescens tiene alto riesgo de desarrollar resistencia por AmpC durante el tratamiento.',v:false,e:'El riesgo es menor al 5%: se trata según el antibiograma.'},
+{id:'s71',t:'Resistencia',s:'Agregar un aminoglucósido de rutina mejora la sobrevida en infecciones por KPC.',v:false,e:'No se demostró beneficio y sí aumenta la nefrotoxicidad.'},
+{id:'s72',t:'Resistencia',s:'Stenotrophomonas maltophilia es naturalmente resistente a los carbapenémicos.',v:true,e:'Tiene una metalo-betalactamasa propia (L1). Haber recibido carbapenémicos es un factor de riesgo.'},
+{id:'s73',t:'Resistencia',s:'Para una bacteriemia por Stenotrophomonas se prefiere cotrimoxazol solo.',v:false,e:'La guía IDSA prefiere cefiderocol solo. Cotrimoxazol, levofloxacino o minociclina se usan en combinación.'},
+{id:'s74',t:'Resistencia',s:'Pseudomonas aeruginosa puede ser resistente a carbapenémicos sin tener una carbapenemasa.',v:true,e:'Lo más común es la pérdida de la porina OprD. En ese caso cefepime o ceftazidima pueden seguir sirviendo.'},
+{id:'s75',t:'Resistencia',s:'En Pseudomonas difícil de tratar, ceftolozano-tazobactam es preferido para neumonía.',v:true,e:'Por su buena llegada al pulmón y su estabilidad frente a AmpC. En neumonía se usa 3 g cada 8 horas.'},
+{id:'s76',t:'Resistencia',s:'El gen mcr-1 da resistencia a colistina y puede transmitirse entre bacterias.',v:true,e:'Está en plásmidos y se describió primero en animales de producción.'},
+{id:'s77',t:'Resistencia',s:'Proteus mirabilis es naturalmente resistente a colistina y nitrofurantoína.',v:true,e:'También tiene poca sensibilidad a tigeciclina.'},
+{id:'s78',t:'Resistencia',s:'Klebsiella pneumoniae es naturalmente resistente a ampicilina.',v:true,e:'Tiene una betalactamasa propia (SHV-1) que destruye la ampicilina.'},
+{id:'s79',t:'Resistencia',s:'Enterococcus faecium suele ser resistente a ampicilina.',v:true,e:'A diferencia de E. faecalis, que casi siempre es sensible.'},
+{id:'s80',t:'Resistencia',s:'La resistencia a vancomicina en enterococos se debe principalmente a los genes vanA y vanB.',v:true,e:'Cambian el sitio de unión de la vancomicina en la pared bacteriana.'},
+{id:'s81',t:'Resistencia',s:'La resistencia de Staphylococcus aureus a meticilina se debe al gen mecA.',v:true,e:'Codifica la PBP2a, que no se une a los betalactámicos clásicos.'},
+{id:'s82',t:'Resistencia',s:'La KPC es la carbapenemasa más frecuente en Chile.',v:true,e:'Pero desde la pandemia aumentaron mucho NDM y las cepas con dos carbapenemasas.'},
+{id:'s83',t:'Resistencia',s:'Haber recibido un antibiótico en los últimos 90 días aumenta el riesgo de resistencia a ese mismo antibiótico.',v:true,e:'Es uno de los mejores predictores para elegir tratamiento empírico.'},
+{id:'s84',t:'Microbiología',s:'Las bacterias gramnegativas se ven moradas en la tinción de Gram.',v:false,e:'Se ven rosadas por la safranina. Las grampositivas retienen el cristal violeta y se ven moradas.'},
+{id:'s85',t:'Microbiología',s:'Staphylococcus es catalasa positivo.',v:true,e:'Streptococcus y Enterococcus son catalasa negativos. Es la primera prueba para separarlos.'},
+{id:'s86',t:'Microbiología',s:'Pseudomonas aeruginosa fermenta la lactosa.',v:false,e:'Es un bacilo no fermentador: forma colonias incoloras en agar MacConkey.'},
+{id:'s87',t:'Microbiología',s:'Listeria monocytogenes es un bacilo gramnegativo.',v:false,e:'Es un bacilo grampositivo. Se trata con ampicilina; las cefalosporinas no la cubren.'},
+{id:'s88',t:'Microbiología',s:'Las esporas de Clostridioides difficile resisten el alcohol gel.',v:true,e:'Hay que lavarse las manos con agua y jabón y limpiar con desinfectantes que maten esporas.'},
+{id:'s89',t:'Microbiología',s:'Aspergillus forma hifas delgadas con tabiques que se ramifican en ángulo agudo.',v:true,e:'Los Mucorales tienen hifas anchas, sin tabiques, que se ramifican en ángulo recto.'},
+{id:'s90',t:'Microbiología',s:'Encontrar levaduras en un hemocultivo puede considerarse contaminación.',v:false,e:'Siempre se trata como candidemia.'},
+{id:'s91',t:'Microbiología',s:'Staphylococcus aureus en un solo hemocultivo puede considerarse contaminación.',v:false,e:'S. aureus nunca se considera contaminante.'},
+{id:'s92',t:'Microbiología',s:'Staphylococcus epidermidis en 1 de 4 frascos de hemocultivo suele ser contaminación.',v:true,e:'Se repiten hemocultivos. Si crece en 2 o más sets, o hay catéter o prótesis, se considera infección.'},
+{id:'s93',t:'Microbiología',s:'Mycoplasma pneumoniae se ve bien en la tinción de Gram.',v:false,e:'No tiene pared celular, así que no se tiñe. Por la misma razón los betalactámicos no le hacen nada.'},
+{id:'s94',t:'Microbiología',s:'Los diplococos gramnegativos dentro de leucocitos en una secreción uretral sugieren gonorrea.',v:true,e:'En hombres con síntomas, esta tinción tiene una sensibilidad mayor al 95%.'},
+{id:'s95',t:'Microbiología',s:'Streptococcus pneumoniae es sensible a la optoquina.',v:true,e:'Y se disuelve en bilis. Así se diferencia de los estreptococos viridans.'},
+{id:'s96',t:'Microbiología',s:'Enterococcus crece en medio con bilis-esculina y con sal al 6,5%.',v:true,e:'Son las pruebas clásicas para identificarlo.'},
+{id:'s97',t:'Microbiología',s:'El MALDI-TOF entrega la sensibilidad a antibióticos del germen.',v:false,e:'Identifica la especie en minutos, pero no dice a qué antibióticos es sensible.'},
+{id:'s98',t:'Microbiología',s:'Un panel molecular de hemocultivo puede detectar genes de resistencia como mecA, vanA o KPC.',v:true,e:'Que no detecte un gen no descarta resistencia por otros mecanismos.'},
+{id:'s99',t:'Microbiología',s:'Mycobacterium tuberculosis se ve en la tinción de Ziehl-Neelsen como bacilo rojo.',v:true,e:'Es ácido-alcohol resistente por los lípidos de su pared.'},
+{id:'s100',t:'Microbiología',s:'Nocardia es parcialmente ácido-alcohol resistente.',v:true,e:'Es un bacilo grampositivo ramificado. Se trata con cotrimoxazol.'},
+{id:'s101',t:'Microbiología',s:'Mycobacterium marinum crece mejor a 30–32 °C.',v:true,e:'Hay que avisar al laboratorio para incubar a esa temperatura.'},
+{id:'s102',t:'Microbiología',s:'Las micobacterias no tuberculosas se transmiten habitualmente de persona a persona.',v:false,e:'Se adquieren del ambiente: agua, tierra, polvo.'},
+{id:'s103',t:'Microbiología',s:'El beta-D-glucano detecta Mucorales y Cryptococcus.',v:false,e:'Ambos dan beta-D-glucano negativo. Sí detecta Candida, Aspergillus y Pneumocystis.'},
+{id:'s104',t:'Microbiología',s:'El galactomanano ayuda a diagnosticar aspergilosis invasora.',v:true,e:'Se mide en sangre o en lavado broncoalveolar. Rinde más en neutropénicos.'},
+{id:'s105',t:'Microbiología',s:'El antígeno de Cryptococcus en sangre o líquido cefalorraquídeo es muy sensible.',v:true,e:'Su sensibilidad es cercana al 99%. Es el examen de elección.'},
+{id:'s106',t:'Microbiología',s:'Treponema pallidum se puede cultivar en medios habituales.',v:false,e:'No crece en cultivo. La sífilis se diagnostica con pruebas serológicas.'},
+{id:'s107',t:'Microbiología',s:'La vacuna BCG puede dar un falso positivo en el test de tuberculina (PPD).',v:true,e:'El IGRA, en cambio, no se altera con la BCG.'},
+{id:'s108',t:'Microbiología',s:'La prueba molecular Xpert MTB/RIF detecta resistencia a isoniazida.',v:false,e:'Detecta resistencia a rifampicina. La versión Xpert MTB/XDR detecta isoniazida y quinolonas.'},
+{id:'s109',t:'Microbiología',s:'Candida auris suele ser sensible a fluconazol.',v:false,e:'Más del 90% es resistente. Se trata con equinocandinas y obliga a aislamiento de contacto.'},
+{id:'s110',t:'Microbiología',s:'Pichia kudriavzevii (antes Candida krusei) es naturalmente resistente a fluconazol.',v:true,e:'Se trata con equinocandina.'},
+{id:'s111',t:'Microbiología',s:'Candida parapsilosis suele asociarse a catéteres y nutrición parenteral.',v:true,e:'Forma biopelículas y tiene CIM algo más altas a equinocandinas.'},
+{id:'s112',t:'Microbiología',s:'Un hemocultivo con bacilos gramnegativos en un paciente con catéter obliga a cubrir Pseudomonas si está grave.',v:true,e:'Hasta tener la identificación, en pacientes graves o con hospitalización prolongada.'},
+{id:'s113',t:'Microbiología',s:'Un HACEK en un hemocultivo sin foco claro obliga a buscar endocarditis.',v:true,e:'HACEK: Haemophilus, Aggregatibacter, Cardiobacterium, Eikenella y Kingella.'},
+{id:'s114',t:'Microbiología',s:'Streptococcus gallolyticus en sangre obliga a pedir una colonoscopía.',v:true,e:'Se asocia a cáncer de colon.'},
+{id:'s115',t:'Microbiología',s:'Bacteroides fragilis es un anaerobio que suele ser sensible a la clindamicina.',v:false,e:'Su resistencia a clindamicina es alta. Se usa metronidazol o un betalactámico con inhibidor.'},
+{id:'s116',t:'Microbiología',s:'La CIM es la concentración más baja del antibiótico que inhibe el crecimiento visible del germen.',v:true,e:'Se expresa en mg/L. Se compara con el punto de corte, no con la CIM de otros antibióticos.'},
+{id:'s117',t:'Microbiología',s:'Si un antibiótico tiene CIM más baja que otro, siempre es mejor opción.',v:false,e:'Cada antibiótico tiene su propio punto de corte. Hay que comparar cada CIM con su punto de corte.'},
+{id:'s118',t:'Microbiología',s:'"Sensible dependiente de la dosis" significa que el antibiótico sirve solo con dosis altas.',v:true,e:'Ejemplo: cefepime 2 g cada 8 horas en infusión extendida.'},
+{id:'s119',t:'Microbiología',s:'El antibiograma de la institución debe hacerse con el primer aislado de cada paciente en el año.',v:true,e:'Así no se sobrerrepresentan pacientes con muchos cultivos. Se reporta con 30 o más aislados por especie.'},
+{id:'s120',t:'PK/PD',s:'Los betalactámicos matan mejor mientras más alta es la concentración.',v:false,e:'Dependen del tiempo: importa cuánto rato pasan sobre la CIM, no qué tan alto llegan.'},
+{id:'s121',t:'PK/PD',s:'La eficacia de los aminoglucósidos depende del peak de concentración en relación a la CIM.',v:true,e:'Por eso se dan en una dosis diaria alta.'},
+{id:'s122',t:'PK/PD',s:'La eficacia de la vancomicina se asocia al área bajo la curva en 24 horas (AUC) dividida por la CIM.',v:true,e:'La meta es un AUC de 400 a 600 mg·h/L.'},
+{id:'s123',t:'PK/PD',s:'La dosis de carga de un antibiótico se reduce en la insuficiencia renal.',v:false,e:'La carga depende del volumen de distribución, no de la función renal. Lo que se ajusta es la mantención.'},
+{id:'s124',t:'PK/PD',s:'En la sepsis, el volumen de distribución de los antibióticos hidrofílicos aumenta.',v:true,e:'Por los sueros y la fuga capilar. Por eso conviene dar dosis de carga.'},
+{id:'s125',t:'PK/PD',s:'Un paciente en hemodiafiltración continua necesita dosis más bajas de meropenem que un anúrico sin diálisis.',v:false,e:'La terapia continua elimina meropenem: se necesitan dosis mayores que en un anúrico sin diálisis.'},
+{id:'s126',t:'PK/PD',s:'Los jóvenes con trauma o sepsis pueden eliminar los antibióticos más rápido de lo normal.',v:true,e:'Es el clearance renal aumentado. Puede dejar niveles bajos de betalactámicos y vancomicina.'},
+{id:'s127',t:'PK/PD',s:'La albúmina baja no cambia la farmacocinética de la ceftriaxona en pacientes críticos.',v:false,e:'Aumenta la fracción libre y su eliminación, y puede dejar niveles bajos.'},
+{id:'s128',t:'PK/PD',s:'La infusión extendida es útil para los aminoglucósidos.',v:false,e:'Los aminoglucósidos necesitan peaks altos. La infusión extendida es para betalactámicos.'},
+{id:'s129',t:'PK/PD',s:'La infusión extendida de betalactámicos aumenta el tiempo sobre la CIM.',v:true,e:'Se usa en críticos y en gérmenes con CIM alta.'},
+{id:'s130',t:'PK/PD',s:'Los aminoglucósidos tienen un efecto que persiste después de bajar su concentración.',v:true,e:'Es el efecto postantibiótico. Permite dar intervalos largos.'},
+{id:'s131',t:'PK/PD',s:'El estado estacionario se alcanza después de unas 4 a 5 vidas medias.',v:true,e:'Por eso los fármacos de vida media larga necesitan dosis de carga.'},
+{id:'s132',t:'PK/PD',s:'El voriconazol tiene una farmacocinética lineal y predecible.',v:false,e:'No es lineal y varía según el gen CYP2C19. Necesita medir niveles.'},
+{id:'s133',t:'PK/PD',s:'El valle de vancomicina sirve como sustituto confiable del AUC.',v:false,e:'Usar el valle se asoció a más nefrotoxicidad. Se prefiere calcular el AUC.'},
+{id:'s134',t:'PK/PD',s:'Vancomicina más piperacilina-tazobactam se asocia a más daño renal que vancomicina más cefepime.',v:true,e:'Se ha visto en estudios observacionales, aunque parte puede ser un artefacto de la creatinina.'},
+{id:'s135',t:'PK/PD',s:'En obesos, los aminoglucósidos se calculan con el peso real.',v:false,e:'Se usa el peso ajustado. La vancomicina y la daptomicina sí se calculan con el peso real.'},
+{id:'s136',t:'PK/PD',s:'La cefazolina en profilaxis quirúrgica se sube a 3 g en pacientes de 120 kg o más.',v:true,e:'Con menos de 120 kg se usan 2 g.'},
+{id:'s137',t:'PK/PD',s:'Los antibióticos lipofílicos entran mejor al sistema nervioso central.',v:true,e:'Por ejemplo quinolonas, rifampicina, metronidazol y linezolid.'},
+{id:'s138',t:'PK/PD',s:'Los antibióticos con alta unión a proteínas entran mejor al líquido cefalorraquídeo.',v:false,e:'Solo la fracción libre atraviesa. La ceftriaxona sirve igual porque se usan dosis muy altas.'},
+{id:'s139',t:'PK/PD',s:'La procalcitonina puede ayudar a suspender antibióticos de forma segura en la UCI.',v:true,e:'Se usa junto con la evaluación clínica, no sola.'},
+{id:'s140',t:'PK/PD',s:'La meta de un aminoglucósido en dosis única diaria es un peak de 8 a 10 veces la CIM.',v:true,e:'Y un valle casi indetectable antes de la siguiente dosis.'},
+{id:'s141',t:'Hongos',s:'El fluconazol cubre Aspergillus.',v:false,e:'No cubre hongos filamentosos. Para aspergilosis se usa voriconazol o isavuconazol.'},
+{id:'s142',t:'Hongos',s:'La anfotericina B liposomal es menos nefrotóxica que la convencional (deoxicolato).',v:true,e:'Por eso se prefiere la formulación lipídica.'},
+{id:'s143',t:'Hongos',s:'Las equinocandinas alcanzan buenas concentraciones en la orina.',v:false,e:'Casi no se eliminan por la orina. Para la candiduria se usa fluconazol.'},
+{id:'s144',t:'Hongos',s:'El voriconazol cubre la mucormicosis.',v:false,e:'Los Mucorales son resistentes. Se usa anfotericina B liposomal, isavuconazol o posaconazol.'},
+{id:'s145',t:'Hongos',s:'El isavuconazol prolonga el intervalo QT.',v:false,e:'Lo acorta, a diferencia de los otros azoles.'},
+{id:'s146',t:'Hongos',s:'La suspensión oral de posaconazol se absorbe mejor con comida grasa.',v:true,e:'Las tabletas de liberación retardada se absorben mucho mejor y dependen menos de la comida.'},
+{id:'s147',t:'Hongos',s:'La anfotericina B puede bajar el potasio y el magnesio.',v:true,e:'Por daño de los túbulos renales. Hay que reponer y controlar.'},
+{id:'s148',t:'Hongos',s:'La flucitosina sola sirve para la meningitis criptocócica.',v:false,e:'La resistencia aparece rápido. Siempre va combinada con anfotericina o fluconazol.'},
+{id:'s149',t:'Hongos',s:'Los azoles aumentan la toxicidad de la vincristina.',v:true,e:'Inhiben su metabolismo y aumentan la neuropatía. Se evita la combinación.'},
+{id:'s150',t:'Hongos',s:'El voriconazol obliga a bajar la dosis de tacrolimus.',v:true,e:'Se reduce a un tercio y se controlan niveles. Al suspender el azol, hay que volver a subirla.'},
+{id:'s151',t:'Hongos',s:'El voriconazol prolongado puede causar fotosensibilidad y cáncer de piel.',v:true,e:'También periostitis por fluoruro y alucinaciones con niveles altos.'},
+{id:'s152',t:'Hongos',s:'El nivel recomendado de voriconazol en tratamiento es entre 1 y 5,5 mg/L.',v:true,e:'Bajo 1 hay más fallas; sobre 5,5, más toxicidad.'},
+{id:'s153',t:'Hongos',s:'La candidemia en un paciente no neutropénico se trata de entrada con equinocandina.',v:true,e:'Se pasa a fluconazol a los 5–7 días si es sensible y el paciente está estable.'},
+{id:'s154',t:'Hongos',s:'En la candidemia se trata 14 días desde el primer hemocultivo negativo.',v:true,e:'Además se retira el catéter y se hace fondo de ojo.'},
+{id:'s155',t:'Hongos',s:'Los corticoides se recomiendan en la meningitis criptocócica.',v:false,e:'En un ensayo aleatorio empeoraron la evolución.'},
+{id:'s156',t:'Hongos',s:'La rezafungina es una equinocandina que se da una vez por semana.',v:true,e:'Está aprobada para candidemia y candidiasis invasora.'},
+{id:'s157',t:'Hongos',s:'Las equinocandinas son buenas para la meningitis por Candida.',v:false,e:'Casi no llegan al sistema nervioso central. Se usa anfotericina liposomal con flucitosina.'},
+{id:'s158',t:'Hongos',s:'El voriconazol intravenoso se acumula en su vehículo cuando el clearance es menor de 50 mL/min.',v:true,e:'El vehículo es ciclodextrina. Si se puede, se prefiere la vía oral.'},
+{id:'s159',t:'Hongos',s:'La profilaxis con posaconazol es la recomendada en leucemia mieloide aguda en inducción.',v:true,e:'También en enfermedad injerto contra huésped grave.'},
+{id:'s160',t:'Hongos',s:'La mucormicosis se trata solo con antifúngicos, sin cirugía.',v:false,e:'El desbridamiento quirúrgico urgente es fundamental, junto con corregir la causa (por ejemplo, la cetoacidosis).'},
+{id:'s161',t:'Virus y VIH',s:'El aciclovir intravenoso para la encefalitis herpética se da en dosis de 10 mg/kg cada 8 horas.',v:true,e:'Por 14 a 21 días, ajustado a la función renal y con buena hidratación.'},
+{id:'s162',t:'Virus y VIH',s:'El valganciclovir se toma con comida.',v:true,e:'La comida aumenta su absorción.'},
+{id:'s163',t:'Virus y VIH',s:'El letermovir sirve para tratar una enfermedad por citomegalovirus ya establecida.',v:false,e:'Solo está aprobado como profilaxis.'},
+{id:'s164',t:'Virus y VIH',s:'El letermovir previene también el herpes simple.',v:false,e:'No cubre herpes simple ni varicela-zóster: se mantiene el aciclovir.'},
+{id:'s165',t:'Virus y VIH',s:'El letermovir es mielotóxico.',v:false,e:'No afecta la médula ósea, y esa es su gran ventaja frente al ganciclovir.'},
+{id:'s166',t:'Virus y VIH',s:'El oseltamivir no necesita ajuste de dosis por función renal.',v:false,e:'Se ajusta cuando el clearance de creatinina es de 60 mL/min o menos.'},
+{id:'s167',t:'Virus y VIH',s:'En un paciente hospitalizado por influenza, el oseltamivir solo sirve en las primeras 48 horas.',v:false,e:'En hospitalizados se inicia siempre, sin importar cuántos días lleva con síntomas.'},
+{id:'s168',t:'Virus y VIH',s:'El foscarnet puede bajar el calcio iónico.',v:true,e:'Puede causar parestesias y convulsiones. También es nefrotóxico.'},
+{id:'s169',t:'Virus y VIH',s:'El ganciclovir y el maribavir se pueden combinar para el citomegalovirus resistente.',v:false,e:'Son antagonistas: el maribavir bloquea la enzima viral que activa al ganciclovir.'},
+{id:'s170',t:'Virus y VIH',s:'El baloxavir para la influenza se da en una sola dosis.',v:true,e:'Se evita tomarlo con lácteos o suplementos de calcio, hierro o magnesio.'},
+{id:'s171',t:'Virus y VIH',s:'El nirmatrelvir con ritonavir (Paxlovid) tiene muchas interacciones.',v:true,e:'El ritonavir inhibe el CYP3A4: cuidado con tacrolimus, amiodarona, estatinas y más.'},
+{id:'s172',t:'Virus y VIH',s:'El abacavir se puede usar si el HLA-B*5701 es positivo, vigilando de cerca.',v:false,e:'Está contraindicado de por vida por riesgo de reacción de hipersensibilidad grave.'},
+{id:'s173',t:'Virus y VIH',s:'El dolutegravir puede subir la creatinina sin dañar el riñón.',v:true,e:'Bloquea la secreción de creatinina en el túbulo. Es una subida pequeña y estable.'},
+{id:'s174',t:'Virus y VIH',s:'El bictegravir se puede usar junto con rifampicina.',v:false,e:'Está contraindicado. Se usa dolutegravir 50 mg cada 12 horas.'},
+{id:'s175',t:'Virus y VIH',s:'El tenofovir alafenamida también trata la hepatitis B.',v:true,e:'Igual que el tenofovir disoproxil, la emtricitabina y la lamivudina.'},
+{id:'s176',t:'Virus y VIH',s:'La PrEP "a demanda" (2-1-1) está validada para relaciones vaginales.',v:false,e:'Solo está validada en hombres que tienen sexo con hombres.'},
+{id:'s177',t:'Virus y VIH',s:'Con carga viral indetectable sostenida, el VIH no se transmite por vía sexual.',v:true,e:'Indetectable = intransmisible.'},
+{id:'s178',t:'Virus y VIH',s:'En la meningitis criptocócica, el tratamiento antirretroviral se inicia el mismo día.',v:false,e:'Se espera 4 a 6 semanas para evitar el síndrome inflamatorio de reconstitución inmune.'},
+{id:'s179',t:'Virus y VIH',s:'En la neumonía por Pneumocystis con PaO2 menor de 70 mmHg se agregan corticoides.',v:true,e:'Prednisona por 21 días en dosis decrecientes. Reduce la mortalidad.'},
+{id:'s180',t:'Virus y VIH',s:'La rifampicina baja los niveles de dolutegravir.',v:true,e:'Por eso se duplica la dosis: 50 mg cada 12 horas.'},
+{id:'s181',t:'Virus y VIH',s:'El cobicistat y el ritonavir inhiben fuertemente el metabolismo de otros fármacos.',v:true,e:'Revisar estatinas, corticoides inhalados, anticoagulantes y antiarrítmicos.'},
+{id:'s182',t:'Virus y VIH',s:'Si un paciente con VIH y hepatitis B deja el tenofovir, puede tener una reactivación grave de la hepatitis.',v:true,e:'Por eso su tratamiento antirretroviral siempre debe incluir tenofovir.'},
+{id:'s183',t:'Virus y VIH',s:'El cabotegravir con rilpivirina inyectable sirve si el paciente tiene hepatitis B activa.',v:false,e:'No trata la hepatitis B. Se necesita un esquema con tenofovir.'},
+{id:'s184',t:'Virus y VIH',s:'El glecaprevir/pibrentasvir sirve en la cirrosis descompensada.',v:false,e:'Los inhibidores de proteasa están contraindicados en cirrosis Child-Pugh B y C.'},
+{id:'s185',t:'Virus y VIH',s:'El sofosbuvir con amiodarona puede causar una bradicardia grave.',v:true,e:'La combinación está contraindicada.'},
+{id:'s186',t:'Virus y VIH',s:'Un anti-HBs positivo, con anti-HBc negativo, indica vacunación contra hepatitis B.',v:true,e:'Si además el anti-HBc es positivo, indica una infección pasada resuelta.'},
+{id:'s187',t:'Virus y VIH',s:'Se recomienda buscar hepatitis C al menos una vez en todo adulto.',v:true,e:'Y en cada embarazo.'},
+{id:'s188',t:'Virus y VIH',s:'Los anticuerpos contra hepatitis C se vuelven negativos después de la curación.',v:false,e:'Quedan positivos de por vida. La curación se confirma con carga viral indetectable 12 semanas después de terminar.'},
+{id:'s189',t:'Virus y VIH',s:'El rituximab puede reactivar una hepatitis B aunque el HBsAg sea negativo.',v:true,e:'Si el anti-HBc es positivo se da profilaxis con entecavir o tenofovir.'},
+{id:'s190',t:'Virus y VIH',s:'La vacuna Shingrix contra el herpes zóster está contraindicada en inmunosuprimidos.',v:false,e:'No es una vacuna viva: se recomienda en inmunosuprimidos desde los 19 años.'},
+{id:'s191',t:'Virus y VIH',s:'El herpes simple resistente a aciclovir se puede tratar con valaciclovir en dosis alta.',v:false,e:'La resistencia suele afectar a todos los fármacos que activa la timidina quinasa viral. Se usa foscarnet.'},
+{id:'s192',t:'Virus y VIH',s:'El lenacapavir para PrEP se inyecta cada 6 meses.',v:true,e:'Es un inhibidor de la cápside del VIH, de acción prolongada.'},
+{id:'s193',t:'Micobacterias',s:'El etambutol puede causar neuritis óptica.',v:true,e:'Hay que controlar la agudeza visual y la visión de colores.'},
+{id:'s194',t:'Micobacterias',s:'La rifampicina baja los niveles de warfarina y de anticonceptivos hormonales.',v:true,e:'Es uno de los inductores enzimáticos más potentes.'},
+{id:'s195',t:'Micobacterias',s:'La isoniazida y la rifampicina necesitan ajuste en hemodiálisis.',v:false,e:'Se ajustan la pirazinamida y el etambutol, y se dan después de la diálisis.'},
+{id:'s196',t:'Micobacterias',s:'Mycobacterium bovis (BCG) es sensible a pirazinamida.',v:false,e:'Es naturalmente resistente a pirazinamida.'},
+{id:'s197',t:'Micobacterias',s:'El esquema BPaLM para tuberculosis multirresistente dura 6 meses.',v:true,e:'Bedaquilina, pretomanid, linezolid y moxifloxacino.'},
+{id:'s198',t:'Micobacterias',s:'Un macrólido solo es un tratamiento aceptable para el complejo Mycobacterium avium pulmonar.',v:false,e:'Selecciona resistencia rápido. Siempre va con etambutol y rifampicina.'},
+{id:'s199',t:'Micobacterias',s:'Mycobacterium abscessus puede tener resistencia inducible a macrólidos.',v:true,e:'La da el gen erm(41). Se detecta incubando 14 días con claritromicina.'},
+{id:'s200',t:'Micobacterias',s:'Las adenopatías cervicales por micobacterias no tuberculosas en niños se tratan con 12 meses de antibióticos.',v:false,e:'El tratamiento de elección es sacar el ganglio con cirugía.'},
+{id:'s201',t:'Micobacterias',s:'La bedaquilina prolonga el intervalo QT.',v:true,e:'Requiere electrocardiograma antes de iniciar y durante el tratamiento.'},
+{id:'s202',t:'Micobacterias',s:'Se agrega piridoxina (vitamina B6) a la isoniazida para prevenir neuropatía.',v:true,e:'Sobre todo en embarazo, diabetes, alcoholismo, VIH y desnutrición.'},
+{id:'s203',t:'Micobacterias',s:'El esquema estándar de tuberculosis sensible dura 6 meses.',v:true,e:'Dos meses con cuatro fármacos y cuatro meses con isoniazida y rifampicina.'},
+{id:'s204',t:'Micobacterias',s:'Los corticoides se agregan en la meningitis tuberculosa.',v:true,e:'Reducen la mortalidad. El tratamiento dura 9 a 12 meses.'},
+{id:'s205',t:'Micobacterias',s:'Si sube un poco la transaminasa con los antituberculosos, hay que suspenderlos de inmediato.',v:false,e:'Se suspenden con ALT mayor a 3 veces el límite con síntomas, o mayor a 5 veces sin síntomas.'},
+{id:'s206',t:'Micobacterias',s:'El esquema de 12 dosis semanales de rifapentina con isoniazida sirve para tuberculosis latente.',v:true,e:'Es uno de los esquemas más cortos. Ojo con las interacciones de la rifapentina.'},
+{id:'s207',t:'Micobacterias',s:'La pirazinamida puede subir el ácido úrico.',v:true,e:'La hiperuricemia sin síntomas no obliga a suspenderla.'},
+{id:'s208',t:'Micobacterias',s:'La tuberculosis se contagia por gotitas grandes, como la influenza.',v:false,e:'Se contagia por aerosoles (núcleos de gotitas). Requiere aislamiento aéreo y mascarilla N95.'},
+{id:'s209',t:'Síndromes',s:'La dosis de ceftriaxona en meningitis es 2 g cada 12 horas.',v:true,e:'El doble de la dosis habitual, para llegar bien al líquido cefalorraquídeo.'},
+{id:'s210',t:'Síndromes',s:'La ceftriaxona cubre Listeria monocytogenes.',v:false,e:'Ninguna cefalosporina la cubre: en mayores de 50 años o inmunosuprimidos se agrega ampicilina.'},
+{id:'s211',t:'Síndromes',s:'En sospecha de meningitis hay que esperar la tomografía antes de dar antibióticos.',v:false,e:'Se toman hemocultivos y se dan dexametasona y antibióticos antes de la tomografía.'},
+{id:'s212',t:'Síndromes',s:'La dexametasona en la meningitis se da antes o junto con la primera dosis de antibiótico.',v:true,e:'Si se da después, pierde beneficio.'},
+{id:'s213',t:'Síndromes',s:'La dexametasona se suspende si la meningitis resulta ser por Listeria.',v:true,e:'Se asoció a mayor mortalidad en la neurolisteriosis.'},
+{id:'s214',t:'Síndromes',s:'El imipenem es el carbapenémico de elección en meningitis.',v:false,e:'Se prefiere meropenem, porque causa menos convulsiones.'},
+{id:'s215',t:'Síndromes',s:'Siete días de tratamiento bastan en la bacteriemia no complicada por gramnegativos.',v:true,e:'Siete días no fueron inferiores a catorce en ensayos aleatorios.'},
+{id:'s216',t:'Síndromes',s:'La bacteriemia por Staphylococcus aureus se puede tratar 7 días.',v:false,e:'Mínimo 14 días desde el primer hemocultivo negativo si no es complicada; 4 a 6 semanas si es complicada.'},
+{id:'s217',t:'Síndromes',s:'Un hisopado nasal negativo para SAMR (estafilococo resistente a meticilina) permite suspender la vancomicina en neumonía.',v:true,e:'Su valor predictivo negativo es mayor al 95%.'},
+{id:'s218',t:'Síndromes',s:'En la neumonía aspirativa siempre hay que cubrir anaerobios.',v:false,e:'Solo si hay absceso pulmonar o empiema.'},
+{id:'s219',t:'Síndromes',s:'La neumonía adquirida en la comunidad se puede tratar 5 días si el paciente está estable.',v:true,e:'Con al menos 48 horas de estabilidad clínica.'},
+{id:'s220',t:'Síndromes',s:'La bacteriuria sin síntomas en un adulto mayor debe tratarse.',v:false,e:'Solo se trata en embarazadas y antes de cirugías urológicas con sangrado de mucosa.'},
+{id:'s221',t:'Síndromes',s:'La orina turbia o de mal olor indica infección urinaria.',v:false,e:'No sirve para diagnosticar infección. Se necesitan síntomas.'},
+{id:'s222',t:'Síndromes',s:'La ITU con fiebre en un hombre se puede tratar 7 días si responde bien.',v:true,e:'Siete días no fueron inferiores a catorce en hombres afebriles al terminar.'},
+{id:'s223',t:'Síndromes',s:'La prostatitis bacteriana aguda se trata al menos 2 semanas.',v:true,e:'Y la crónica, 4 a 6 semanas con una quinolona.'},
+{id:'s224',t:'Síndromes',s:'Los betalactámicos penetran muy bien en la próstata.',v:false,e:'Penetran poco. Las quinolonas y el cotrimoxazol llegan mucho mejor.'},
+{id:'s225',t:'Síndromes',s:'El masaje prostático está indicado en la prostatitis aguda.',v:false,e:'Está contraindicado por riesgo de bacteriemia.'},
+{id:'s226',t:'Síndromes',s:'La endocarditis por SAMS (estafilococo sensible a meticilina) se trata con cefazolina o cloxacilina.',v:true,e:'Por 6 semanas. La vancomicina es peor para gérmenes sensibles.'},
+{id:'s227',t:'Síndromes',s:'En la endocarditis por Enterococcus faecalis se puede usar ampicilina con ceftriaxona.',v:true,e:'El sinergismo es igual de eficaz que con gentamicina y mucho menos nefrotóxico.'},
+{id:'s228',t:'Síndromes',s:'Se agrega rifampicina en toda endocarditis por Staphylococcus aureus.',v:false,e:'Solo en válvula protésica. En válvula nativa no aporta y aumenta los efectos adversos.'},
+{id:'s229',t:'Síndromes',s:'En la infección intraabdominal con foco controlado bastan 4 días de antibiótico.',v:true,e:'Lo mostró el ensayo STOP-IT.'},
+{id:'s230',t:'Síndromes',s:'La celulitis sin pus se debe sobre todo a estreptococos.',v:true,e:'Se trata con cefalexina o amoxicilina. No hace falta cubrir SAMR de rutina.'},
+{id:'s231',t:'Síndromes',s:'Un absceso cutáneo se trata principalmente con antibióticos, sin drenaje.',v:false,e:'Lo principal es drenarlo. El antibiótico se agrega en ciertos casos.'},
+{id:'s232',t:'Síndromes',s:'La mordedura de perro se trata con amoxicilina-clavulánico.',v:true,e:'Cubre Pasteurella, Capnocytophaga y anaerobios de la boca.'},
+{id:'s233',t:'Síndromes',s:'La osteomielitis vertebral se trata 12 semanas siempre.',v:false,e:'Seis semanas no fueron inferiores a doce en un ensayo aleatorio.'},
+{id:'s234',t:'Síndromes',s:'En las infecciones de huesos y articulaciones se puede pasar a vía oral precozmente.',v:true,e:'Lo mostró el ensayo OVIVA, con fármacos orales de buena absorción.'},
+{id:'s235',t:'Síndromes',s:'La gonorrea se trata hoy con ceftriaxona 500 mg intramuscular en dosis única.',v:true,e:'Si no se descartó clamidia, se agrega doxiciclina por 7 días.'},
+{id:'s236',t:'Síndromes',s:'La clamidia se trata de primera línea con azitromicina en dosis única.',v:false,e:'La primera línea es doxiciclina por 7 días. La azitromicina se usa en el embarazo.'},
+{id:'s237',t:'Síndromes',s:'La sífilis secundaria se trata con penicilina benzatina en dosis única.',v:true,e:'La sífilis latente tardía o de duración desconocida necesita 3 dosis semanales.'},
+{id:'s238',t:'Síndromes',s:'La fiebre al poco rato de dar penicilina por sífilis es una alergia y obliga a suspenderla.',v:false,e:'Es la reacción de Jarisch-Herxheimer: se sigue el tratamiento y se dan antipiréticos.'},
+{id:'s239',t:'Síndromes',s:'En la colitis por Clostridioides difficile se prefiere fidaxomicina sobre vancomicina oral.',v:true,e:'Tiene menos recurrencias. Si no hay, se usa vancomicina oral.'},
+{id:'s240',t:'Síndromes',s:'El metronidazol es de primera línea para Clostridioides difficile en adultos.',v:false,e:'Solo se usa si no hay vancomicina oral ni fidaxomicina, en casos no graves.'},
+{id:'s241',t:'Huésped especial',s:'En el shock séptico, los antibióticos deben darse idealmente dentro de la primera hora.',v:true,e:'Cada hora de retraso se asocia a más mortalidad.'},
+{id:'s242',t:'Huésped especial',s:'La neutropenia febril de alto riesgo se trata con un betalactámico antipseudomónico.',v:true,e:'Cefepime, piperacilina-tazobactam o meropenem.'},
+{id:'s243',t:'Huésped especial',s:'En toda neutropenia febril hay que agregar vancomicina desde el inicio.',v:false,e:'Solo si hay inestabilidad, neumonía, infección de catéter o de piel, o colonización por SAMR.'},
+{id:'s244',t:'Huésped especial',s:'La neutropenia febril de bajo riesgo se puede tratar en casa con antibióticos orales.',v:true,e:'Por ejemplo ciprofloxacino más amoxicilina-clavulánico, con acceso rápido al hospital.'},
+{id:'s245',t:'Huésped especial',s:'El cotrimoxazol se inicia antes del injerto en todos los trasplantes de médula.',v:false,e:'Suele iniciarse después del injerto porque puede afectar la médula ósea.'},
+{id:'s246',t:'Huésped especial',s:'Las vacunas vivas se pueden dar 6 meses después de un trasplante de médula.',v:false,e:'Se espera al menos 24 meses, sin enfermedad injerto contra huésped ni inmunosupresión.'},
+{id:'s247',t:'Huésped especial',s:'Un paciente con eculizumab tiene un riesgo muy alto de infección por meningococo.',v:true,e:'Incluso estando vacunado. Muchas veces se agrega profilaxis antibiótica.'},
+{id:'s248',t:'Huésped especial',s:'La profilaxis contra Pneumocystis se indica con prednisona de 20 mg o más por 4 semanas o más.',v:true,e:'También en VIH con CD4 bajo 200 y en trasplantes.'},
+{id:'s249',t:'Huésped especial',s:'La ceftriaxona es segura en recién nacidos con ictericia.',v:false,e:'Desplaza la bilirrubina de la albúmina. En neonatos se usa cefotaxima o cefepime.'},
+{id:'s250',t:'Huésped especial',s:'La sepsis en un recién nacido se trata con ampicilina y gentamicina.',v:true,e:'Cubre Streptococcus agalactiae, E. coli y Listeria.'},
+{id:'s251',t:'Huésped especial',s:'Las quinolonas están absolutamente prohibidas en niños.',v:false,e:'Se reservan para casos sin alternativa, como Pseudomonas o infección urinaria complicada.'},
+{id:'s252',t:'Huésped especial',s:'El nirsevimab protege a los lactantes contra el virus respiratorio sincicial con una sola dosis por temporada.',v:true,e:'No hace falta si la madre se vacunó contra el virus respiratorio sincicial antes del parto.'},
+{id:'s253',t:'Huésped especial',s:'El cotrimoxazol es seguro en todo el embarazo.',v:false,e:'Se evita en el primer trimestre y cerca del parto.'},
+{id:'s254',t:'Huésped especial',s:'La nitrofurantoína se evita al final del embarazo.',v:true,e:'Por riesgo de anemia hemolítica en el recién nacido.'},
+{id:'s255',t:'Huésped especial',s:'Los betalactámicos se consideran seguros en el embarazo.',v:true,e:'Son la base del tratamiento de muchas infecciones en embarazadas.'},
+{id:'s256',t:'Huésped especial',s:'La bacteriuria sin síntomas en una embarazada se trata.',v:true,e:'Reduce la pielonefritis y el bajo peso al nacer.'},
+{id:'s257',t:'Huésped especial',s:'El rituximab no afecta la respuesta a las vacunas.',v:false,e:'Por unos 6 meses las vacunas responden mal. Lo ideal es vacunar antes.'},
+{id:'s258',t:'Huésped especial',s:'Antes de iniciar inmunosupresión, las vacunas vivas se dan al menos 4 semanas antes.',v:true,e:'Y las inactivadas, al menos 2 semanas antes.'},
+{id:'s259',t:'Huésped especial',s:'La hemodiálisis intermitente elimina parte de muchos antibióticos.',v:true,e:'Por eso muchas dosis se dan después de la diálisis.'},
+{id:'s260',t:'Huésped especial',s:'Los pacientes con ECMO pueden necesitar dosis distintas de algunos antibióticos.',v:true,e:'El circuito retiene fármacos lipofílicos y aumenta el volumen de distribución. Conviene medir niveles.'},
+{id:'s261',t:'Huésped especial',s:'Elevar la cabecera de la cama a 30–45° ayuda a prevenir la neumonía asociada a ventilación.',v:true,e:'Junto con suspender la sedación a diario y evaluar si puede respirar solo.'},
+{id:'s262',t:'Huésped especial',s:'La profilaxis con letermovir contra citomegalovirus en trasplante de médula dura hasta el día 100.',v:true,e:'Se puede extender hasta el día 200 en pacientes de alto riesgo.'},
+{id:'s263',t:'Huésped especial',s:'Antes de un trasplante hay que buscar Strongyloides en pacientes de zonas endémicas.',v:true,e:'Con corticoides puede causar una hiperinfección grave. Se trata con ivermectina.'},
+{id:'s264',t:'Huésped especial',s:'La asplenia aumenta el riesgo de infección grave por neumococo.',v:true,e:'También por meningococo y Haemophilus. Requiere vacunas y antibiótico de reserva.'},
+{id:'s265',t:'Huésped especial',s:'En la neutropenia febril con fiebre persistente por 4 a 7 días se considera un antifúngico.',v:true,e:'O se guía por galactomanano y tomografía de tórax.'},
+{id:'s266',t:'Profilaxis y vacunas',s:'La profilaxis quirúrgica con cefazolina se da dentro de los 60 minutos antes de la incisión.',v:true,e:'La vancomicina, en cambio, se inicia 120 minutos antes.'},
+{id:'s267',t:'Profilaxis y vacunas',s:'La profilaxis quirúrgica debe mantenerse hasta retirar los drenajes.',v:false,e:'Se suspende al cerrar la herida o, como máximo, antes de 24 horas.'},
+{id:'s268',t:'Profilaxis y vacunas',s:'La cefazolina se puede usar en profilaxis aunque haya alergia a penicilina sin anafilaxia.',v:true,e:'Incluso con antecedente de anafilaxia a penicilina suele ser segura, salvo alergia a la cefazolina.'},
+{id:'s269',t:'Profilaxis y vacunas',s:'En cirugías largas la cefazolina se repite cada 4 horas.',v:true,e:'O si hay un sangrado mayor a 1.500 mL.'},
+{id:'s270',t:'Profilaxis y vacunas',s:'PEN-FAST menor a 3 indica muy bajo riesgo de alergia real a penicilina.',v:true,e:'Permite hacer una prueba oral directa con amoxicilina.'},
+{id:'s271',t:'Profilaxis y vacunas',s:'La mayoría de los pacientes con etiqueta de alergia a penicilina no son alérgicos.',v:true,e:'Más del 90% tolera la penicilina después de evaluarlos.'},
+{id:'s272',t:'Profilaxis y vacunas',s:'La profilaxis antibiótica antes del dentista se indica en todos los pacientes con soplo.',v:false,e:'Solo en prótesis valvular, endocarditis previa, ciertas cardiopatías congénitas y trasplante cardiaco con valvulopatía.'},
+{id:'s273',t:'Profilaxis y vacunas',s:'La profilaxis dental para endocarditis es amoxicilina 2 g antes del procedimiento.',v:true,e:'Si es alérgico: azitromicina o doxiciclina. Ya no se recomienda clindamicina.'},
+{id:'s274',t:'Profilaxis y vacunas',s:'Los contactos cercanos de una enfermedad meningocócica reciben quimioprofilaxis.',v:true,e:'Rifampicina, ciprofloxacino o ceftriaxona en dosis única.'},
+{id:'s275',t:'Profilaxis y vacunas',s:'Los compañeros de trabajo de un caso de meningococo necesitan quimioprofilaxis.',v:false,e:'Solo los contactos cercanos: convivientes, sala cuna o exposición directa a secreciones.'},
+{id:'s276',t:'Profilaxis y vacunas',s:'La profilaxis después de una exposición laboral al VIH dura 28 días.',v:true,e:'Idealmente se inicia en las primeras 2 horas y nunca después de 72 horas.'},
+{id:'s277',t:'Profilaxis y vacunas',s:'En la cirrosis con hemorragia digestiva se da ceftriaxona como profilaxis.',v:true,e:'Por hasta 7 días. Reduce infecciones y mortalidad.'},
+{id:'s278',t:'Profilaxis y vacunas',s:'La doxiciclina después de una relación sexual (doxi-PEP) reduce la sífilis y la clamidia.',v:true,e:'Se toma una dosis de 200 mg dentro de 72 horas. Funciona menos para la gonorrea.'},
+{id:'s279',t:'Profilaxis y vacunas',s:'Las vacunas vivas están contraindicadas en inmunosupresión grave.',v:true,e:'Triple vírica, varicela, fiebre amarilla y BCG.'},
+{id:'s280',t:'Profilaxis y vacunas',s:'La vacuna contra el virus papiloma humano se da en 2 dosis a los 22 años.',v:false,e:'Desde los 15 años se dan 3 dosis. Dos dosis solo si se inicia entre los 9 y 14 años.'},
+{id:'s281',t:'Profilaxis y vacunas',s:'La vacuna dTpa se recomienda en cada embarazo.',v:true,e:'Entre las semanas 27 y 36, para proteger al recién nacido de la tos convulsiva.'},
+{id:'s282',t:'Profilaxis y vacunas',s:'La vacuna neumocócica conjugada se recomienda a todos los adultos de 50 años o más.',v:true,e:'Con PCV20 o PCV21 en una sola dosis (recomendación ACIP 2024).'},
+{id:'s283',t:'Profilaxis y vacunas',s:'Dos vacunas vivas inyectables que no se dan el mismo día deben separarse por al menos 28 días.',v:true,e:'Si se dan el mismo día, no hay problema.'},
+{id:'s284',t:'Profilaxis y vacunas',s:'La vacuna recombinante contra el herpes zóster se da en 2 dosis.',v:true,e:'Separadas por 2 a 6 meses, desde los 50 años o desde los 19 si hay inmunosupresión.'},
+{id:'s285',t:'Profilaxis y vacunas',s:'Un recién nacido de madre con hepatitis B recibe vacuna e inmunoglobulina dentro de 12 horas.',v:true,e:'Si la carga viral materna es muy alta, además se da tenofovir en el tercer trimestre.'},
+{id:'s286',t:'Profilaxis y vacunas',s:'La peritonitis bacteriana espontánea previa obliga a profilaxis de largo plazo.',v:true,e:'Con ciprofloxacino, norfloxacino o cotrimoxazol.'},
+{id:'s287',t:'Profilaxis y vacunas',s:'La vacuna contra la fiebre amarilla está contraindicada en pacientes sin timo o con timoma.',v:true,e:'Además en inmunosupresión grave. En mayores de 60 años se usa con precaución.'},
+{id:'s288',t:'Estudios y estadística',s:'El número necesario a tratar (NNT) es el inverso de la reducción relativa del riesgo.',v:false,e:'Es el inverso de la reducción absoluta. Ejemplo: si el riesgo baja de 20% a 15%, el NNT es 1/0,05 = 20.'},
+{id:'s289',t:'Estudios y estadística',s:'Si el intervalo de confianza de un riesgo relativo incluye el 1, la diferencia no es significativa.',v:true,e:'Para diferencias absolutas, el valor de "no diferencia" es 0.'},
+{id:'s290',t:'Estudios y estadística',s:'La sensibilidad de una prueba depende de la prevalencia de la enfermedad.',v:false,e:'Los valores predictivos dependen de la prevalencia. La sensibilidad y la especificidad no.'},
+{id:'s291',t:'Estudios y estadística',s:'Una prueba muy sensible sirve sobre todo para descartar cuando sale negativa.',v:true,e:'Una prueba muy específica sirve para confirmar cuando sale positiva.'},
+{id:'s292',t:'Estudios y estadística',s:'Un error tipo I es no encontrar una diferencia que sí existe.',v:false,e:'Eso es el error tipo II (falso negativo). El tipo I es encontrar una diferencia que no existe.'},
+{id:'s293',t:'Estudios y estadística',s:'Un estudio de casos y controles entrega un odds ratio.',v:true,e:'Los estudios de cohorte entregan riesgo relativo e incidencia.'},
+{id:'s294',t:'Estudios y estadística',s:'En un ensayo de no inferioridad, el fármaco nuevo puede ser un poco peor dentro de un margen aceptado.',v:true,e:'El límite del intervalo de confianza no debe cruzar ese margen.'},
+{id:'s295',t:'Estudios y estadística',s:'El test de chi cuadrado compara proporciones entre grupos.',v:true,e:'Si las frecuencias esperadas son menores a 5, se usa el test exacto de Fisher.'},
+{id:'s296',t:'Estudios y estadística',s:'Las curvas de Kaplan-Meier se comparan con la prueba de log-rank.',v:true,e:'La regresión de Cox entrega el hazard ratio.'},
+{id:'s297',t:'Estudios y estadística',s:'El ensayo POET incluyó endocarditis por Staphylococcus aureus resistente a meticilina.',v:false,e:'No incluyó ningún caso resistente a meticilina.'},
+{id:'s298',t:'Estudios y estadística',s:'En el ensayo POET, los esquemas orales combinaban dos antibióticos de distinta familia.',v:true,e:'Para no dejar al paciente en monoterapia.'},
+{id:'s299',t:'Estudios y estadística',s:'El ensayo OVIVA mostró menos complicaciones de catéter con la vía oral.',v:true,e:'1% con vía oral contra 9,4% con vía intravenosa.'},
+{id:'s300',t:'Estudios y estadística',s:'El ensayo OVIVA solo incluyó osteomielitis sin material protésico.',v:false,e:'Cerca del 61% tenía placas, tornillos o prótesis.'},
+{id:'s301',t:'Estudios y estadística',s:'El ensayo SABATO incluyó bacteriemias por Staphylococcus aureus con focos profundos.',v:false,e:'Solo bacteriemias de bajo riesgo, sin focos profundos ni dispositivos que no se pudieran retirar.'},
+{id:'s302',t:'Estudios y estadística',s:'En el ensayo SABATO, el antibiótico oral más usado fue cotrimoxazol.',v:true,e:'En dosis de 160/800 mg cada 12 horas.'},
+{id:'s303',t:'Estudios y estadística',s:'El estudio CACTUS, que comparó ceftolozano-tazobactam con ceftazidima-avibactam, fue un ensayo aleatorio.',v:false,e:'Fue un estudio observacional y retrospectivo, con pacientes pareados.'},
+{id:'s304',t:'Estudios y estadística',s:'En el ensayo MERINO, piperacilina-tazobactam tuvo más mortalidad que meropenem en bacteriemia por BLEE.',v:true,e:'Por eso se prefieren carbapenémicos en infecciones invasivas por BLEE.'},
+{id:'s305',t:'Estudios y estadística',s:'En el ensayo STOP-IT, 4 días de antibiótico fueron iguales a un curso más largo en infección intraabdominal controlada.',v:true,e:'Siempre que se haya controlado el foco.'},
+{id:'s306',t:'Estudios y estadística',s:'Una serie de tiempo interrumpida sirve para evaluar el efecto de una intervención PROA.',v:true,e:'Considera la tendencia previa, a diferencia de un simple antes y después.'},
+{id:'s307',t:'Estudios y estadística',s:'Los días de terapia (DOT) cuentan cada antibiótico por separado cada día.',v:true,e:'Un paciente con dos antibióticos en un día suma 2 DOT. Se expresa por 1.000 días-paciente.'},
+{id:'s308',t:'Antibacterianos',s:'La ampicilina es el antibiótico de elección para Enterococcus faecalis sensible.',v:true,e:'Es más activa que la vancomicina contra cepas sensibles.'},
+{id:'s309',t:'Antibacterianos',s:'La cefalexina sirve para una celulitis por estreptococo.',v:true,e:'Cubre estreptococos y Staphylococcus aureus sensible a meticilina.'},
+{id:'s310',t:'Antibacterianos',s:'La amoxicilina sola cubre Staphylococcus aureus.',v:false,e:'Más del 90% de S. aureus produce penicilinasa. Se necesita amoxicilina-clavulánico, cefalexina o cloxacilina.'},
+{id:'s311',t:'Antibacterianos',s:'El cotrimoxazol cubre bien al estreptococo del grupo A.',v:false,e:'Su actividad es poco confiable. En la celulitis no purulenta se prefiere un betalactámico.'},
+{id:'s312',t:'Antibacterianos',s:'La doxiciclina cubre Staphylococcus aureus resistente a meticilina de la comunidad.',v:true,e:'Junto con el cotrimoxazol y la clindamicina, es una opción oral para piel y partes blandas.'},
+{id:'s313',t:'Antibacterianos',s:'La gentamicina sirve sola para tratar una neumonía.',v:false,e:'Llega mal al pulmón y se inactiva en medio ácido. Solo se usa combinada.'},
+{id:'s314',t:'Antibacterianos',s:'El meropenem cubre Enterococcus faecium.',v:false,e:'Los carbapenémicos no cubren E. faecium. El imipenem tiene algo de actividad sobre E. faecalis.'},
+{id:'s315',t:'Antibacterianos',s:'La piperacilina-tazobactam cubre anaerobios.',v:true,e:'Incluido Bacteroides fragilis. No hace falta agregar metronidazol.'},
+{id:'s316',t:'Antibacterianos',s:'La ceftazidima cubre bien a Staphylococcus aureus.',v:false,e:'Su actividad contra grampositivos es pobre. Cefepime sí los cubre mejor.'},
+{id:'s317',t:'Antibacterianos',s:'El cefepime cubre Pseudomonas aeruginosa.',v:true,e:'Junto con ceftazidima, piperacilina-tazobactam, meropenem, imipenem, aztreonam y ciprofloxacino.'},
+{id:'s318',t:'Antibacterianos',s:'La claritromicina tiene muchas interacciones por inhibir el CYP3A4.',v:true,e:'La azitromicina tiene muchas menos interacciones.'},
+{id:'s319',t:'Antibacterianos',s:'La fidaxomicina se absorbe bien y sirve para infecciones fuera del intestino.',v:false,e:'Casi no se absorbe: actúa solo en el intestino contra Clostridioides difficile.'},
+{id:'s320',t:'Antibacterianos',s:'La oritavancina puede alterar las pruebas de coagulación por varias horas.',v:true,e:'Falsea el TTPa y el INR, sin afectar realmente la coagulación.'},
+{id:'s321',t:'Antibacterianos',s:'El tedizolid se da una vez al día y produce menos mielosupresión que el linezolid.',v:true,e:'Está aprobado para piel y partes blandas por 6 días.'},
+{id:'s322',t:'Antibacterianos',s:'La penicilina benzatina se administra por vía intravenosa.',v:false,e:'Solo intramuscular. Por vía intravenosa puede ser mortal.'},
+{id:'s323',t:'Microbiología',s:'Streptococcus agalactiae es el estreptococo del grupo B.',v:true,e:'Causa sepsis y meningitis neonatal. Se busca en embarazadas al final del embarazo.'},
+{id:'s324',t:'Microbiología',s:'Streptococcus pyogenes es el estreptococo del grupo A.',v:true,e:'Causa faringitis, celulitis, fascitis necrotizante y fiebre reumática.'},
+{id:'s325',t:'Microbiología',s:'Streptococcus pyogenes ha desarrollado resistencia importante a la penicilina.',v:false,e:'Sigue siendo sensible a la penicilina en todo el mundo.'},
+{id:'s326',t:'Microbiología',s:'Legionella se detecta con un antígeno en orina.',v:true,e:'Detecta solo el serogrupo 1, el más frecuente.'},
+{id:'s327',t:'Microbiología',s:'Legionella responde a los betalactámicos.',v:false,e:'Es intracelular. Se trata con macrólidos o quinolonas.'},
+{id:'s328',t:'Microbiología',s:'Clostridioides difficile se diagnostica en deposiciones formadas.',v:false,e:'Solo se estudian deposiciones diarreicas: hay muchos portadores sanos.'},
+{id:'s329',t:'Microbiología',s:'El estudio de Clostridioides difficile en dos pasos combina una prueba sensible y una de toxina.',v:true,e:'Por ejemplo GDH o PCR, seguida de detección de toxina.'},
+{id:'s330',t:'Microbiología',s:'Helicobacter pylori se trata hoy con terapia cuádruple con bismuto.',v:true,e:'Por la alta resistencia a claritromicina. Dura 14 días.'},
+{id:'s331',t:'Microbiología',s:'Salmonella en sangre obliga a descartar infección vascular en adultos mayores.',v:true,e:'Puede infectar aneurismas y placas de ateroma.'},
+{id:'s332',t:'Microbiología',s:'Burkholderia cepacia es un problema en pacientes con fibrosis quística.',v:true,e:'Es naturalmente resistente a colistina y a muchos antibióticos.'},
+{id:'s333',t:'Microbiología',s:'Corynebacterium en un hemocultivo es siempre contaminación.',v:false,e:'Suele serlo, pero puede causar infección de catéter o endocarditis protésica.'},
+{id:'s334',t:'Microbiología',s:'Cutibacterium acnes puede causar infección de prótesis de hombro.',v:true,e:'Crece lento: los cultivos se incuban hasta 14 días.'},
+{id:'s335',t:'Microbiología',s:'Kingella kingae es una causa frecuente de artritis séptica en menores de 4 años.',v:true,e:'Crece mal en cultivo; se detecta mejor por PCR.'},
+{id:'s336',t:'Microbiología',s:'Histoplasma, Coccidioides y Blastomyces son hongos dimórficos.',v:true,e:'Son mohos en el ambiente y levaduras (o esférulas) en los tejidos.'},
+{id:'s337',t:'Microbiología',s:'Pneumocystis jirovecii se cultiva fácilmente.',v:false,e:'No crece en cultivo. Se diagnostica por tinción o PCR en muestras respiratorias.'},
+{id:'s338',t:'PK/PD',s:'Las quinolonas matan mejor con un área bajo la curva alta en relación a la CIM.',v:true,e:'Por eso se dan en dosis altas una o dos veces al día.'},
+{id:'s339',t:'PK/PD',s:'Duplicar la dosis de voriconazol duplica exactamente su nivel en sangre.',v:false,e:'Su cinética no es lineal: el nivel puede subir mucho más de lo esperado.'},
+{id:'s340',t:'PK/PD',s:'La fórmula de Cockcroft-Gault estima el clearance de creatinina.',v:true,e:'Es la que usan la mayoría de las fichas técnicas para ajustar dosis.'},
+{id:'s341',t:'PK/PD',s:'La concentración de un antibiótico en el sitio de infección siempre es igual a la de la sangre.',v:false,e:'Varía según el tejido: próstata, sistema nervioso central, hueso u ojo pueden tener mucho menos.'},
+{id:'s342',t:'PK/PD',s:'Para la vancomicina se puede estimar el AUC con un programa bayesiano y un solo nivel.',v:true,e:'O con dos niveles (peak y valle) usando ecuaciones.'},
+{id:'s343',t:'Hongos',s:'Candida en la orina de un paciente con sonda sin síntomas se debe tratar.',v:false,e:'Casi siempre es colonización. Se cambia o retira la sonda.'},
+{id:'s344',t:'Hongos',s:'La endoftalmitis por Candida puede ocurrir en una candidemia.',v:true,e:'Por eso se hace fondo de ojo en todo paciente con candidemia.'},
+{id:'s345',t:'Hongos',s:'El itraconazol necesita medir niveles en el tratamiento de la histoplasmosis.',v:true,e:'Su absorción es variable. La formulación SUBA se absorbe mejor.'},
+{id:'s346',t:'Hongos',s:'Para la aspergilosis invasora, el isavuconazol fue tan eficaz como el voriconazol con menos efectos adversos.',v:true,e:'Lo mostró el ensayo SECURE.'},
+{id:'s347',t:'Hongos',s:'Retirar el catéter venoso central es parte del tratamiento de la candidemia.',v:true,e:'Reduce la persistencia y la mortalidad.'},
+{id:'s348',t:'Virus y VIH',s:'Los antivirales para hepatitis C curan más del 95% de los pacientes.',v:true,e:'Con 8 a 12 semanas de tratamiento oral.'},
+{id:'s349',t:'Virus y VIH',s:'El velpatasvir se absorbe mejor con omeprazol.',v:false,e:'Necesita acidez para absorberse. Los inhibidores de la bomba de protones la reducen.'},
+{id:'s350',t:'Virus y VIH',s:'El entecavir y el tenofovir tienen alta barrera a la resistencia en hepatitis B.',v:true,e:'Por eso son de primera línea. La lamivudina ya no se usa sola.'},
+{id:'s351',t:'Virus y VIH',s:'La PrEP con tenofovir y emtricitabina necesita controles de VIH y función renal.',v:true,e:'Cada 3 meses el test de VIH, y la creatinina periódicamente.'},
+{id:'s352',t:'Virus y VIH',s:'El tratamiento antirretroviral se puede iniciar el mismo día del diagnóstico de VIH.',v:true,e:'Es el inicio rápido, salvo en meningitis criptocócica o tuberculosa.'},
+{id:'s353',t:'Micobacterias',s:'La tuberculosis latente con un test positivo en una persona sana siempre progresa a enfermedad.',v:false,e:'Solo cerca del 5 a 10% progresa en la vida, más en inmunosuprimidos.'},
+{id:'s354',t:'Micobacterias',s:'La rifabutina tiene menos interacciones que la rifampicina.',v:true,e:'Por eso se prefiere con algunos antirretrovirales.'},
+{id:'s355',t:'Micobacterias',s:'El linezolid del esquema para tuberculosis multirresistente puede causar neuropatía.',v:true,e:'Por eso se usa en 600 mg al día y se controla de cerca.'},
+{id:'s356',t:'Síndromes',s:'La faringitis estreptocócica se trata 10 días con amoxicilina o penicilina.',v:true,e:'El curso completo previene la fiebre reumática.'},
+{id:'s357',t:'Síndromes',s:'La mayoría de las rinosinusitis agudas son bacterianas.',v:false,e:'Más del 90% son virales. Se sospecha bacteriana con síntomas de 10 días o más, o si empeora después de mejorar.'},
+{id:'s358',t:'Síndromes',s:'La otitis media aguda en niños se trata con amoxicilina en dosis alta.',v:true,e:'80 a 90 mg/kg/día, para superar al neumococo con sensibilidad disminuida.'},
+{id:'s359',t:'Síndromes',s:'La exacerbación de EPOC (enfermedad pulmonar obstructiva crónica) siempre requiere antibiótico.',v:false,e:'Solo con más purulencia del esputo y más disnea o volumen, o si requiere ventilación.'},
+{id:'s360',t:'Síndromes',s:'La neumonía intrahospitalaria se trata 7 días en la mayoría de los casos.',v:true,e:'Incluso con Pseudomonas.'},
+{id:'s361',t:'Síndromes',s:'La cistitis no complicada en mujeres se trata con nitrofurantoína por 5 días.',v:true,e:'O fosfomicina en dosis única, o cotrimoxazol por 3 días si la resistencia local es baja.'},
+{id:'s362',t:'Síndromes',s:'La infección de prótesis articular precoz se puede tratar conservando la prótesis.',v:true,e:'Con desbridamiento, antibióticos y rifampicina, si el implante está estable.'},
+{id:'s363',t:'Síndromes',s:'El pie diabético infectado leve se trata con antibióticos de amplio espectro contra Pseudomonas.',v:false,e:'En la infección leve basta cubrir estafilococos y estreptococos, por ejemplo con cefalexina.'},
+{id:'s364',t:'Síndromes',s:'La artritis séptica requiere drenaje de la articulación además de antibióticos.',v:true,e:'Por punción repetida, artroscopía o cirugía.'},
+{id:'s365',t:'Síndromes',s:'El absceso cerebral se trata con ceftriaxona más metronidazol de forma empírica.',v:true,e:'Se agrega vancomicina si hay trauma, cirugía o riesgo de Staphylococcus aureus.'},
+{id:'s366',t:'Síndromes',s:'La encefalitis herpética se sospecha con fiebre, confusión y compromiso del lóbulo temporal.',v:true,e:'Se inicia aciclovir de inmediato, sin esperar la PCR.'},
+{id:'s367',t:'Síndromes',s:'La enfermedad inflamatoria pélvica se trata solo con ceftriaxona.',v:false,e:'Se agregan doxiciclina y metronidazol para cubrir clamidia y anaerobios.'},
+{id:'s368',t:'Síndromes',s:'La endocarditis con hemocultivos negativos puede deberse a Bartonella o Coxiella.',v:true,e:'Se piden serologías y PCR de la válvula si se opera.'},
+{id:'s369',t:'Síndromes',s:'La infección de catéter por Staphylococcus aureus se puede tratar sin retirar el catéter.',v:false,e:'El catéter debe retirarse.'},
+{id:'s370',t:'Síndromes',s:'En la bacteriemia por Staphylococcus aureus se recomienda hacer ecocardiograma.',v:true,e:'Para descartar endocarditis, que cambia la duración del tratamiento.'},
+{id:'s371',t:'Huésped especial',s:'El ganciclovir puede causar neutropenia.',v:true,e:'Por eso el letermovir se prefiere como profilaxis en trasplante de médula.'},
+{id:'s372',t:'Huésped especial',s:'Los inhibidores de BTK como el ibrutinib aumentan el riesgo de aspergilosis.',v:true,e:'También de criptococosis.'},
+{id:'s373',t:'Huésped especial',s:'El factor estimulante de colonias (filgrastim) se indica si el riesgo de neutropenia febril es de 20% o más.',v:true,e:'Entre 10 y 20% se decide según los factores del paciente.'},
+{id:'s374',t:'Profilaxis y vacunas',s:'La vacuna contra hepatitis B se recomienda a todos los adultos de 19 a 59 años.',v:true,e:'Y a los de 60 años o más con factores de riesgo.'},
+{id:'s375',t:'Profilaxis y vacunas',s:'Los adultos de 65 años o más deben recibir vacuna contra influenza de dosis alta o adyuvada.',v:true,e:'Generan mejor respuesta inmune en adultos mayores.'},
+{id:'s376',t:'Profilaxis y vacunas',s:'La vacuna contra el virus respiratorio sincicial se recomienda a los adultos de 75 años o más.',v:true,e:'Y entre los 50 y 74 años si tienen factores de riesgo. Por ahora es una dosis única.'},
+{id:'s377',t:'Profilaxis y vacunas',s:'Un paciente que será esplenectomizado debe vacunarse idealmente 2 semanas antes de la cirugía.',v:true,e:'Contra neumococo, meningococo y Haemophilus influenzae tipo b.'},
+{id:'s378',t:'Estudios y estadística',s:'El análisis por intención de tratar incluye a todos los pacientes según el grupo al que fueron asignados.',v:true,e:'Aunque no hayan recibido el tratamiento completo.'},
+{id:'s379',t:'Estudios y estadística',s:'Una variable como la escala de dolor de 0 a 10 es ordinal.',v:true,e:'Se analiza con pruebas no paramétricas, como Mann-Whitney.'},
+{id:'s380',t:'Estudios y estadística',s:'El valor p indica la probabilidad de que la hipótesis nula sea verdadera.',v:false,e:'Indica la probabilidad de observar un resultado igual o más extremo si la hipótesis nula fuera cierta.'},
+{id:'s381',t:'Estudios y estadística',s:'La potencia de un estudio aumenta con un mayor tamaño de muestra.',v:true,e:'Se suele exigir una potencia de al menos 80%.'},
+{id:'s382',t:'Estudios y estadística',s:'Los valores predictivos de una prueba cambian según la prevalencia de la enfermedad.',v:true,e:'Con prevalencia baja, el valor predictivo positivo baja.'}
 ];
 
 const C=[
@@ -1972,15 +2163,32 @@ function renderQuizEnd(){
 
 /* ================= DESLIZA ================= */
 let sw=null;
+const SW_CATS=['Antibacterianos','Resistencia','Microbiología','PK/PD','Hongos','Virus y VIH','Micobacterias','Síndromes','Huésped especial','Profilaxis y vacunas','Estudios y estadística'];
+function swPool(cat){if(cat==='errores')return S.filter(x=>(st.swWrong||[]).includes(x.id));return cat&&cat!=='todas'?S.filter(x=>x.t===cat):S}
+function startSwipe(cfg){st.swCfg=cfg;st.swSeen=st.swSeen||[];const pool=swPool(cfg.cat);if(!pool.length)return toast('No hay tarjetas en esa categoría');
+  let unseen=pool.filter(x=>!st.swSeen.includes(x.id));if(unseen.length<Math.min(cfg.n,pool.length)&&cfg.cat!=='errores'){const ids=new Set(pool.map(x=>x.id));st.swSeen=st.swSeen.filter(id=>!ids.has(id));unseen=pool.slice()}
+  const list=shuffle(unseen).slice(0,cfg.n);save();sw={list,i:0,score:0,done:false,cfg};view='swipe';render();window.scrollTo(0,0)}
+function renderSwipeSetup(){const cfg=st.swCfg||{n:20,cat:'todas'},seen=new Set(st.swSeen||[]),nW=(st.swWrong||[]).filter(id=>S.some(x=>x.id===id)).length;
+  const cats=[['todas','Todas',S.length]].concat(SW_CATS.map(c=>[c,c,S.filter(x=>x.t===c).length])).concat(nW?[['errores','Mis errores',nW]]:[]);
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Desliza</span></div>
+  <div class="stack"><h1>Verdadero o falso</h1><p class="muted" style="margin-top:-6px">${S.length} tarjetas · ya viste ${S.filter(x=>seen.has(x.id)).length}. Primero salen las que no has visto.</p>
+  <section class="calc"><h3>¿Cuántas tarjetas?</h3><div class="chipsel" id="swN">${[10,20,30,50].map(n=>`<button class="csel${cfg.n===n?' on':''}" data-n="${n}">${n}</button>`).join('')}</div></section>
+  <section class="calc"><h3>Tema</h3><div class="chipsel wrap" id="swC">${cats.map(([k,l,c])=>`<button class="csel${cfg.cat===k?' on':''}" data-c="${esc(k)}">${esc(l)} <small class="mono">${c}</small></button>`).join('')}</div></section>
+  <button class="btn" id="swGo">Empezar ronda</button></div>`;
+  let n=cfg.n,cat=cats.some(c=>c[0]===cfg.cat)?cfg.cat:'todas';
+  $app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;$app.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x===b))});
+  $app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$app.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('swGo').onclick=()=>startSwipe({n,cat});
+}
 function renderSwipe(){
-  if(!sw||sw.i>=sw.list.length)sw={list:shuffle(S),i:0,score:0,done:false};
+  if(!sw)return renderSwipeSetup();
   const cur=sw.list[sw.i],nxt=sw.list[sw.i+1];
   $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><div class="progress"><span style="width:${sw.i/sw.list.length*100}%"></span></div><span class="mono muted">${sw.i+1}/${sw.list.length}</span></div>
   <div class="stack">
     <div class="hint"><span>← Falso</span><span>Verdadero →</span></div>
     <div class="deck" id="deck">
       ${nxt?`<div class="card under"><p class="stmt">${esc(nxt.s)}</p></div>`:''}
-      <div class="card" id="top"><span class="stamp f" id="sf">FALSO</span><span class="stamp v" id="sv">VERDADERO</span><span class="tag" style="align-self:flex-start">Afirmación</span><p class="stmt">${esc(cur.s)}</p><p class="muted" style="font-size:.85rem">Desliza o usa los botones</p></div>
+      <div class="card" id="top"><span class="stamp f" id="sf">FALSO</span><span class="stamp v" id="sv">VERDADERO</span><span class="tag" style="align-self:flex-start">${esc(cur.t||'Afirmación')}</span><p class="stmt">${esc(cur.s)}</p><p class="muted" style="font-size:.85rem">Desliza o usa los botones</p></div>
     </div>
     <div class="swbtns" id="swb"><button class="swb f" data-a="0">${I.x}Falso</button><button class="swb v" data-a="1">${I.check}Verdadero</button></div>
     <div id="sfb"></div>
@@ -1997,12 +2205,12 @@ function answerSwipe(saidTrue){
   if(sw.done)return;sw.done=true;
   const cur=sw.list[sw.i],ok=saidTrue===cur.v,top=document.getElementById('top');
   top.style.transition='transform .35s ease, opacity .35s';top.style.transform=`translateX(${saidTrue?420:-420}px) rotate(${saidTrue?20:-20}deg)`;top.style.opacity='0';
-  st.swipes++;record(ok,null);logAns('S'+S.indexOf(cur),ok,'swipe');if(ok){sw.score++;addXp(5)}else save();
+  st.swipes++;st.swSeen=st.swSeen||[];if(!st.swSeen.includes(cur.id))st.swSeen.push(cur.id);st.swWrong=(st.swWrong||[]).filter(x=>x!==cur.id);if(!ok)st.swWrong.push(cur.id);record(ok,null);logAns(cur.id,ok,'swipe');if(ok){sw.score++;addXp(5)}else save();
   checkBadges();
   document.getElementById('swb').hidden=true;
-  document.getElementById('sfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Incorrecto'} · era ${cur.v?'verdadero':'falso'}</h3><p>${esc(cur.e)}</p></div><div style="margin-top:12px"><button class="btn" id="snx">${sw.i+1<sw.list.length?'Siguiente carta':'Terminar mazo'}</button></div>`;
+  document.getElementById('sfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Incorrecto'} · era ${cur.v?'verdadero':'falso'}</h3><p>${esc(cur.e)}</p></div><div style="margin-top:12px"><button class="btn" id="snx">${sw.i+1<sw.list.length?'Siguiente tarjeta':'Terminar ronda'}</button></div>`;
   const b=document.getElementById('snx');b.focus({preventScroll:true});
-  b.onclick=()=>{sw.i++;sw.done=false;if(sw.i>=sw.list.length){const s=sw.score,n=sw.list.length;sw=null;$app.innerHTML=`<div class="stack" style="text-align:center;padding-top:24px;align-items:center"><span class="eyebrow">Mazo terminado</span><h1 class="mono">${s}/${n}</h1><p class="muted">Cada carta correcta suma 5 XP.</p><div class="btn-row" style="width:100%"><button class="btn ghost" data-go="home">Inicio</button><button class="btn" data-go="swipe">Barajar de nuevo</button></div></div>`}else renderSwipe()};
+  b.onclick=()=>{sw.i++;sw.done=false;if(sw.i>=sw.list.length){const s=sw.score,n=sw.list.length,cfg=sw.cfg;sw=null;$app.innerHTML=`<div class="stack" style="text-align:center;padding-top:24px;align-items:center"><span class="eyebrow">Ronda terminada</span><h1 class="mono">${s}/${n}</h1><p class="muted">${s===n?'Perfecta.':'Las que fallaste quedan en "Mis errores".'} Cada tarjeta correcta suma 5 XP.</p><div class="btn-row" style="width:100%"><button class="btn ghost" id="swCh">Cambiar ronda</button><button class="btn" id="swAg">Otra ronda</button></div></div>`;document.getElementById('swCh').onclick=()=>{sw=null;go('swipe')};document.getElementById('swAg').onclick=()=>startSwipe(cfg.cat==='errores'&&!(st.swWrong||[]).length?{n:cfg.n,cat:'todas'}:cfg)}else renderSwipe()};
 }
 document.addEventListener('keydown',e=>{if(view==='swipe'&&sw&&!sw.done){if(e.key==='ArrowRight')answerSwipe(true);if(e.key==='ArrowLeft')answerSwipe(false)}});
 
@@ -2712,7 +2920,7 @@ function renderAdmin(){
       <section class="calc"><h3>Por tema</h3>${Object.entries(tp).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>{const pc=Math.round(o.ok/o.n*100);return `<div class="trow"><span>${esc(k)}</span><span class="mono">${o.ok}/${o.n}</span><div class="tbar"><i style="width:${pc}%;background:${pc>=80?'var(--good)':pc>=60?'var(--gold)':'var(--bad)'}"></i></div></div>`}).join('')||'<p class="muted">Todavía no responde preguntas.</p>'}</section>
       <section class="calc"><h3>Rondas superadas (${done.length})</h3><p class="muted" style="font-size:.85rem">${done.map(esc).join(' · ')||'Ninguna todavía.'}</p><p class="muted" style="font-size:.85rem">Racha: ${pr.streak||0} días · Medallas: ${(pr.badges||[]).length} · Casos: ${(pr.casesDone||[]).length}</p></section>
       <section class="calc"><h3>Preguntas que ha fallado</h3>${wrongIds.map(id=>{const q=QBYID.get(id);return `<div class="wq"><small class="muted">${esc(q.t)}</small><p>${esc(q.q)}</p><p class="muted" style="font-size:.82rem">Correcta: ${esc(q.o[q.a])}</p></div>`}).join('')||'<p class="muted">Ninguna.</p>'}</section>
-      <section class="calc"><h3>Últimas respuestas</h3>${r.slice(0,30).map(x=>{const q=QBYID.get(x.qid);return `<div class="lr"><span class="${x.ok?'okd':'nod'}"></span><span>${esc(q?q.q:(x.kind==='case'?'Caso '+x.qid:x.kind==='swipe'?'Desliza: '+((S[+x.qid.slice(1)]||{}).s||x.qid):x.qid))}</span><small class="muted">${ago(x.created_at)}</small></div>`}).join('')||'<p class="muted">Sin respuestas.</p>'}</section>`;
+      <section class="calc"><h3>Últimas respuestas</h3>${r.slice(0,30).map(x=>{const q=QBYID.get(x.qid);return `<div class="lr"><span class="${x.ok?'okd':'nod'}"></span><span>${esc(q?q.q:(x.kind==='case'?'Caso '+x.qid:x.kind==='swipe'?'Desliza: '+((S.find(c=>c.id===x.qid)||{}).s||x.qid):x.qid))}</span><small class="muted">${ago(x.created_at)}</small></div>`}).join('')||'<p class="muted">Sin respuestas.</p>'}</section>`;
     }
   }).catch(e=>{if(view!=='admin')return;document.getElementById('adm').innerHTML=`<p class="foot">No se pudo cargar: ${esc(e.message)}</p><button class="btn ghost" id="admRe">Reintentar</button>`;document.getElementById('admRe').onclick=()=>{admData=null;renderAdmin()}});
 }
