@@ -272,6 +272,19 @@ p{margin:0}
 .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.auth{max-width:440px;margin:0 auto}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-weight:700;font-size:.88rem}
+.fld input,.fld select{font:inherit;font-weight:500;font-size:1rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.fld input:focus,.fld select:focus{outline:2px solid var(--violet);outline-offset:1px}
+.aerr{color:var(--bad);background:var(--bad-soft);border-radius:10px;padding:10px 12px;font-size:.88rem;margin:0 0 12px}
+.uchip{background:var(--surface);border:1px solid var(--line);color:var(--violet);font-weight:800;cursor:pointer;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:.85rem;text-transform:uppercase}
+.ulist{display:flex;flex-direction:column;gap:8px}
+.urow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit}
+.urow .un{color:var(--muted);font-size:.8rem}.urow small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}.urow .us{text-align:right}
+.trow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:.88rem}.tbar{grid-column:1/-1;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}.tbar i{display:block;height:100%}
+.wq{border-top:1px solid var(--line);padding:8px 0}.wq p{margin:4px 0}
+.lr{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:start;font-size:.84rem;padding:6px 0;border-top:1px solid var(--line)}
+.okd,.nod{width:10px;height:10px;border-radius:50%;margin-top:4px}.okd{background:var(--good)}.nod{background:var(--bad)}
 </style>
 
 <div class="app" id="app"></div>
@@ -1725,7 +1738,7 @@ let st={xp:0,streak:0,lastDay:null,todayDate:today(),todayXp:0,correct:0,answere
 try{const raw=localStorage.getItem(KEY);if(raw)st=Object.assign(st,JSON.parse(raw))}catch(e){}
 if(st.todayDate!==today()){st.todayDate=today();st.todayXp=0}
 if(st.lastDay&&st.lastDay!==today()&&st.lastDay!==yesterday())st.streak=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(typeof queueSync==='function')queueSync()}
 const GOAL=50;
 
 function rankOf(xp){let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i}
@@ -1780,7 +1793,7 @@ function renderTabs(){
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 function go(v){view=v;render();window.scrollTo(0,0)}
-function topbar(){return `<div class="topbar"><div class="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips"><span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span></div></div>`}
+function topbar(){return `<div class="topbar"><div class="brand"><i aria-hidden="true"></i>Espectro</div><div class="chips"><span class="chip" style="color:var(--safranin)" title="Racha de días">${I.flame}<span class="mono">${st.streak}</span></span><span class="chip" style="color:var(--gold)" title="XP total">${I.bolt}<span class="mono">${st.xp.toLocaleString('es-CL')}</span></span>${me?`<button class="uchip" aria-label="Mi cuenta: ${esc(me.username)}">${esc(me.username[0])}</button>`:''}</div></div>`}
 
 /* ================= INICIO ================= */
 function renderHome(){
@@ -1886,7 +1899,7 @@ function answerQuiz(k){
   if(qz.answered)return;qz.answered=true;
   const q=qz.list[qz.i],ok=k===q.a;
   $app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.a)b.classList.add('ok');else if(kk===k)b.classList.add('no')});
-  record(ok,q.id);
+  record(ok,q.id);logAns(q.id,ok,'quiz',qz.topic);
   if(ok){qz.score++;addXp(10+(st.combo>=5?5:0),st.combo>=5?'combo':'')}
   document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r)}</p></div><div style="margin-top:12px"><button class="btn" id="nx">${qz.i+1<qz.list.length?'Siguiente':'Ver resultado'}</button></div>`;
   const nx=document.getElementById('nx');nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1946,7 +1959,7 @@ function answerSwipe(saidTrue){
   if(sw.done)return;sw.done=true;
   const cur=sw.list[sw.i],ok=saidTrue===cur.v,top=document.getElementById('top');
   top.style.transition='transform .35s ease, opacity .35s';top.style.transform=`translateX(${saidTrue?420:-420}px) rotate(${saidTrue?20:-20}deg)`;top.style.opacity='0';
-  st.swipes++;record(ok,null);if(ok){sw.score++;addXp(5)}else save();
+  st.swipes++;record(ok,null);logAns('S'+S.indexOf(cur),ok,'swipe');if(ok){sw.score++;addXp(5)}else save();
   checkBadges();
   document.getElementById('swb').hidden=true;
   document.getElementById('sfb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'Incorrecto'} · era ${cur.v?'verdadero':'falso'}</h3><p>${esc(cur.e)}</p></div><div style="margin-top:12px"><button class="btn" id="snx">${sw.i+1<sw.list.length?'Siguiente carta':'Terminar mazo'}</button></div>`;
@@ -1981,7 +1994,7 @@ function renderCase(){
   $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(cs.ans)return;cs.ans=true;const k=+b.dataset.k,ok=k===s.a;
     $app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const kk=+o.dataset.k;if(kk===s.a)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-    record(ok,null);if(ok){cs.score++;addXp(15)}
+    record(ok,null);logAns(cs.c.id+'-'+(cs.i+1),ok,'case');if(ok){cs.score++;addXp(15)}
     document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Buena decisión':'Revisemos'}</h3><p>${esc(s.e)}</p></div><div style="margin-top:12px"><button class="btn" id="nx">${cs.i+1<c.steps.length?'Siguiente decisión':'Cerrar caso'}</button></div>`;
     const nx=document.getElementById('nx');nx.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
     nx.onclick=()=>{cs.i++;cs.ans=false;cs.order=null;renderCase();window.scrollTo(0,0)};
@@ -2030,7 +2043,7 @@ function renderDaily(){
   $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(ans)return;ans=true;const k=+b.dataset.k,ok=k===q.a;
     $app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const kk=+o.dataset.k;if(kk===q.a)o.classList.add('ok');else if(kk===k)o.classList.add('no')});
-    st.dq={date:today(),ok};record(ok,q.id);if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
+    st.dq={date:today(),ok};record(ok,q.id);logAns(q.id,ok,'daily');if(ok){st.dqCount=(st.dqCount||0)+1;if(st.dqCount>=7)grant('daily7');addXp(20,'pregunta del día')}else save();
     document.getElementById('fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><h3>${ok?'Correcto':'No era esa'}</h3><p>${esc(q.e)}</p><p class="ref">${esc(q.r||'')}</p></div><div style="margin-top:12px"><button class="btn" data-go="home">Volver al inicio</button></div>`;
   });
 }
@@ -2428,7 +2441,131 @@ function renderStats(){
   });
 }
 
+/* ================= CUENTAS (Supabase) ================= */
+const SB_URL='https://zpvhghmbaccdhyjztfot.supabase.co',SB_KEY='__SB_ANON_KEY__';
+const TIPOS=['Becado/a de infectología','Infectólogo/a','Químico/a farmacéutico/a','Estudiante de farmacia','Microbiólogo/a','Otro'];
+const SESS='esp-session',PROF='esp-profile',ANSQ='esp-ansq';
+let sess=null,me=null,authMode='login',syncT=null,syncing=false;
+try{sess=JSON.parse(localStorage.getItem(SESS)||'null');me=JSON.parse(localStorage.getItem(PROF)||'null')}catch(e){}
+const uMail=u=>u.toLowerCase()+'@espectro.app';
+function authErr(j,status){const m=(j&&(j.msg||j.error_description||j.message||j.error))||'';
+  if(/already registered|already exists/i.test(m))return 'Ese nombre de usuario ya existe. Elige otro.';
+  if(/invalid login|invalid credentials|invalid_grant/i.test(m))return 'Usuario o contraseña incorrectos.';
+  if(/email not confirmed/i.test(m))return 'Falta desactivar la confirmación por correo en Supabase.';
+  if(/password/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
+  return m||('Error '+status)}
+async function sbAuth(path,body){let r;try{r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Sin conexión. Inténtalo de nuevo.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const er=new Error(authErr(j,r.status));er.status=r.status;throw er}return j}
+function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:(j.user&&j.user.id)||(sess&&sess.uid)};lsSet(SESS,JSON.stringify(sess))}
+async function sbToken(){if(!sess)throw new Error('Sin sesión');if(Date.now()>sess.exp){try{setSess(await sbAuth('token?grant_type=refresh_token',{refresh_token:sess.rt}))}catch(e){if(e.status>=400&&e.status<500){logout(true)}throw e}}return sess.at}
+async function sb(path,opt={}){const t=await sbToken();const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt.headers||{}),body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('Error '+r.status))}const tx=await r.text();return tx?JSON.parse(tx):null}
+function freshState(){return {xp:0,streak:0,lastDay:null,todayDate:today(),todayXp:0,correct:0,answered:0,combo:0,bestCombo:0,swipes:0,casesDone:[],wrong:[],badges:[],fichas:[]}}
+function setMe(p){me=p?{id:p.id,username:p.username,tipo:p.tipo,is_admin:!!p.is_admin}:null;lsSet(PROF,JSON.stringify(me))}
+function adoptState(remote){st=Object.assign(freshState(),remote||{});if(st.todayDate!==today()){st.todayDate=today();st.todayXp=0}if(st.lastDay&&st.lastDay!==today()&&st.lastDay!==yesterday())st.streak=0;st.owner=sess.uid;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+async function doSignup(u,pw,tipo){
+  const j=await sbAuth('signup',{email:uMail(u),password:pw,data:{username:u,tipo}});
+  if(!j.access_token)throw new Error('La cuenta quedó esperando confirmación por correo. Hay que desactivar "Confirm email" en Supabase.');
+  setSess(j);
+  const local=(!st.owner&&st.xp>0)?st:freshState();adoptState(local);
+  const rows=await sb('profiles',{method:'POST',headers:{Prefer:'return=representation'},body:{id:sess.uid,username:u,tipo,xp:st.xp,progress:st}});
+  setMe(rows[0]);
+}
+async function doLogin(u,pw){
+  setSess(await sbAuth('token?grant_type=password',{email:uMail(u),password:pw}));
+  const rows=await sb('profiles?id=eq.'+sess.uid+'&select=*');
+  if(!rows.length){logout(true);throw new Error('La cuenta existe pero no tiene perfil. Escríbele al administrador.')}
+  const p=rows[0];setMe(p);
+  const cloud=p.progress||{};
+  if(!st.owner&&st.xp>(cloud.xp||0)){adoptState(st);queueSync(0)}else adoptState(cloud);
+}
+function logout(silent){sess=null;setMe(null);try{localStorage.removeItem(SESS);localStorage.removeItem(PROF);localStorage.removeItem(ANSQ)}catch(e){}st=freshState();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}qz=null;sw=null;if(!silent){authMode='login';go('auth')}}
+function logAns(qid,ok,kind,topic){if(!sess)return;let q=[];try{q=JSON.parse(localStorage.getItem(ANSQ)||'[]')}catch(e){}q.push({qid:String(qid),ok:!!ok,kind,topic:topic||null,created_at:new Date().toISOString()});if(q.length>2000)q=q.slice(-2000);lsSet(ANSQ,JSON.stringify(q));queueSync()}
+function queueSync(ms){try{if(!sess)return}catch(e){return}clearTimeout(syncT);syncT=setTimeout(pushSync,ms===undefined?3000:ms)}
+async function pushSync(){if(!sess||syncing||!navigator.onLine)return;syncing=true;
+  try{await sb('profiles?id=eq.'+sess.uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{xp:st.xp,progress:st,last_seen:new Date().toISOString()}});
+    let q=[];try{q=JSON.parse(localStorage.getItem(ANSQ)||'[]')}catch(e){}
+    if(q.length){const batch=q.slice(0,500);await sb('answers',{method:'POST',headers:{Prefer:'return=minimal'},body:batch});let rest=[];try{rest=JSON.parse(localStorage.getItem(ANSQ)||'[]')}catch(e){}lsSet(ANSQ,JSON.stringify(rest.slice(batch.length)));if(rest.length>batch.length)queueSync(500)}
+  }catch(e){}finally{syncing=false}}
+window.addEventListener('online',()=>queueSync(500));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushSync()});
+
+function renderAuth(){
+  const reg=authMode==='signup';
+  $app.innerHTML=`<div class="stack auth">
+    <div class="brand" style="justify-content:center;font-size:1.6rem;margin-top:24px"><i aria-hidden="true"></i>Espectro</div>
+    <p class="muted" style="text-align:center;margin-top:-4px">Entrena para ser el mejor QF de infecciosas</p>
+    <div class="seg" role="tablist" aria-label="Cuenta"><button role="tab" id="aLog" aria-selected="${!reg}">Entrar</button><button role="tab" id="aReg" aria-selected="${reg}">Crear cuenta</button></div>
+    <form id="aForm" class="calc" novalidate>
+      <label class="fld"><span>Nombre de usuario</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required placeholder="ej: lfelipe"></label>
+      ${reg?`<label class="fld"><span>¿Qué eres?</span><select id="aTipo" required><option value="">Elige una opción</option>${TIPOS.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>`:''}
+      <label class="fld"><span>Contraseña</span><input id="aPw" type="password" autocomplete="${reg?'new-password':'current-password'}" minlength="6" required></label>
+      ${reg?`<label class="fld"><span>Repite la contraseña</span><input id="aPw2" type="password" autocomplete="new-password" minlength="6" required></label>`:''}
+      <p class="aerr" id="aErr" role="alert" hidden></p>
+      <button class="btn" id="aGo" type="submit">${reg?'Crear cuenta':'Entrar'}</button>
+      ${reg?`<p class="muted" style="font-size:.8rem;margin:0">Usuario: 3 a 20 letras minúsculas, números, punto o guion. Guarda tu contraseña: si la olvidas, el administrador tendrá que crearte una cuenta nueva.</p>`:''}
+    </form></div>`;
+  document.getElementById('aLog').onclick=()=>{authMode='login';renderAuth()};
+  document.getElementById('aReg').onclick=()=>{authMode='signup';renderAuth()};
+  const err=m=>{const e=document.getElementById('aErr');e.textContent=m;e.hidden=false};
+  document.getElementById('aForm').onsubmit=async ev=>{ev.preventDefault();
+    const u=document.getElementById('aUser').value.trim().toLowerCase(),pw=document.getElementById('aPw').value;
+    if(!/^[a-z0-9._-]{3,20}$/.test(u))return err('El usuario debe tener 3 a 20 caracteres: letras minúsculas sin tilde, números, punto o guion.');
+    if(pw.length<6)return err('La contraseña debe tener al menos 6 caracteres.');
+    let tipo=null;if(reg){tipo=document.getElementById('aTipo').value;if(!tipo)return err('Elige qué eres.');if(pw!==document.getElementById('aPw2').value)return err('Las contraseñas no coinciden.')}
+    const b=document.getElementById('aGo');b.disabled=true;b.textContent='Un momento…';
+    try{if(reg)await doSignup(u,pw,tipo);else await doLogin(u,pw);toast('Hola, '+me.username);view='home';render();window.scrollTo(0,0)}
+    catch(e){if(reg&&sess&&!me){logout(true)}err(e.message);b.disabled=false;b.textContent=reg?'Crear cuenta':'Entrar'}};
+}
+function renderMe(){
+  $app.innerHTML=`<div class="head"><button class="back" data-go="home" aria-label="Volver al inicio">${I.back}</button><span class="eyebrow" style="flex:1">Mi cuenta</span></div>
+  <div class="stack"><section class="calc"><span class="eyebrow">Usuario</span><h2 style="margin:2px 0">${esc(me?me.username:'')}</h2><p class="muted" style="margin:0">${esc(me?me.tipo:'')}${me&&me.is_admin?' · Administrador':''}</p></section>
+  <div class="stats"><div class="stat"><b class="mono">${st.xp.toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${st.answered}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${st.answered?Math.round(st.correct/st.answered*100):0}%</b><span>Aciertos</span></div></div>
+  <p class="muted" style="font-size:.85rem">Tu progreso se guarda en tu cuenta: si cambias de celular, entra con el mismo usuario y lo recuperas.</p>
+  ${me&&me.is_admin?`<button class="btn" data-go="admin">Panel de administración</button>`:''}
+  <button class="btn ghost" id="mOut">Cerrar sesión</button></div>`;
+  document.getElementById('mOut').onclick=async()=>{await pushSync();logout()};
+}
+let admData=null,admSel=null;
+const QBYID=new Map();Q.forEach(q=>QBYID.set(q.id,q));
+function ago(iso){if(!iso)return '—';const m=(Date.now()-new Date(iso))/60000;if(m<60)return 'hace '+Math.max(1,Math.round(m))+' min';if(m<1440)return 'hace '+Math.round(m/60)+' h';return 'hace '+Math.round(m/1440)+' d'}
+function topicOfQ(id){const q=QBYID.get(id);if(!q)return null;for(const k in TOPICS)if(TOPICS[k].tags.includes(q.t))return TOPICS[k].n;return q.t}
+function renderAdmin(){
+  if(!me||!me.is_admin){view='home';return render()}
+  $app.innerHTML=`<div class="head"><button class="back" data-go="${admSel?'admin':'me'}" id="admBack" aria-label="Volver">${I.back}</button><span class="eyebrow" style="flex:1">Solo administrador</span></div><div class="stack" id="adm"><p class="muted">Cargando…</p></div>`;
+  if(admSel)document.getElementById('admBack').onclick=e=>{e.stopPropagation();admSel=null;renderAdmin()};
+  const load=admData?Promise.resolve(admData):Promise.all([sb('profiles?select=id,username,tipo,is_admin,xp,progress,created_at,last_seen&order=xp.desc'),sb('answers?select=user_id,qid,ok,kind,topic,created_at&order=created_at.desc&limit=20000')]).then(([p,a])=>admData={p,a});
+  load.then(({p,a})=>{if(view!=='admin')return;const box=document.getElementById('adm');
+    const by={};a.forEach(r=>{(by[r.user_id]=by[r.user_id]||[]).push(r)});
+    if(!admSel){
+      const tc={};p.forEach(u=>tc[u.tipo]=(tc[u.tipo]||0)+1);
+      box.innerHTML=`<h1>Usuarios</h1><div class="stats"><div class="stat"><b class="mono">${p.length}</b><span>Cuentas</span></div><div class="stat"><b class="mono">${p.filter(u=>u.last_seen&&Date.now()-new Date(u.last_seen)<7*864e5).length}</b><span>Activos 7 d</span></div><div class="stat"><b class="mono">${a.length.toLocaleString('es-CL')}</b><span>Respuestas</span></div></div>
+      <p class="muted" style="font-size:.85rem">${Object.entries(tc).map(([t,n])=>esc(t)+': '+n).join(' · ')}</p>
+      <div class="ulist">${p.map((u,i)=>{const r=by[u.id]||[],ok=r.filter(x=>x.ok).length,pr=u.progress||{};return `<button class="urow" data-u="${u.id}"><span class="mono un">${i+1}</span><span class="ut"><b>${esc(u.username)}${u.is_admin?' ★':''}</b><small>${esc(u.tipo)} · ${ago(u.last_seen)}</small></span><span class="us"><b class="mono">${(u.xp||0).toLocaleString('es-CL')} XP</b><small>${r.length} resp · ${r.length?Math.round(ok/r.length*100):0}% · racha ${pr.streak||0}</small></span></button>`}).join('')}</div>
+      <button class="btn ghost" id="admRe">Actualizar</button>`;
+      box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{admSel=b.dataset.u;renderAdmin();window.scrollTo(0,0)});
+      document.getElementById('admRe').onclick=()=>{admData=null;renderAdmin()};
+    }else{
+      const u=p.find(x=>x.id===admSel);if(!u){admSel=null;return renderAdmin()}
+      const r=(by[u.id]||[]),pr=u.progress||{},ok=r.filter(x=>x.ok).length;
+      const tp={};r.forEach(x=>{const k=x.kind==='quiz'||x.kind==='daily'?(topicOfQ(x.qid)||'Otras'):x.kind==='case'?'Casos clínicos':x.kind==='swipe'?'Desliza':'Otras';const o=tp[k]=tp[k]||{n:0,ok:0};o.n++;if(x.ok)o.ok++});
+      const wrongIds=[...new Set(r.filter(x=>!x.ok&&QBYID.has(x.qid)).map(x=>x.qid))].slice(0,40);
+      const done=(pr.topicDone||[]).map(k=>TOPICS[k]?TOPICS[k].n:k);
+      box.innerHTML=`<h1 style="margin-bottom:0">${esc(u.username)}</h1><p class="muted" style="margin-top:2px">${esc(u.tipo)} · cuenta creada ${new Date(u.created_at).toLocaleDateString('es-CL')} · última vez ${ago(u.last_seen)}</p>
+      <div class="stats"><div class="stat"><b class="mono">${(u.xp||0).toLocaleString('es-CL')}</b><span>XP</span></div><div class="stat"><b class="mono">${r.length}</b><span>Respondidas</span></div><div class="stat"><b class="mono">${r.length?Math.round(ok/r.length*100):0}%</b><span>Aciertos</span></div></div>
+      <section class="calc"><h3>Por tema</h3>${Object.entries(tp).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>{const pc=Math.round(o.ok/o.n*100);return `<div class="trow"><span>${esc(k)}</span><span class="mono">${o.ok}/${o.n}</span><div class="tbar"><i style="width:${pc}%;background:${pc>=80?'var(--good)':pc>=60?'var(--gold)':'var(--bad)'}"></i></div></div>`}).join('')||'<p class="muted">Todavía no responde preguntas.</p>'}</section>
+      <section class="calc"><h3>Rondas superadas (${done.length})</h3><p class="muted" style="font-size:.85rem">${done.map(esc).join(' · ')||'Ninguna todavía.'}</p><p class="muted" style="font-size:.85rem">Racha: ${pr.streak||0} días · Medallas: ${(pr.badges||[]).length} · Casos: ${(pr.casesDone||[]).length}</p></section>
+      <section class="calc"><h3>Preguntas que ha fallado</h3>${wrongIds.map(id=>{const q=QBYID.get(id);return `<div class="wq"><small class="muted">${esc(q.t)}</small><p>${esc(q.q)}</p><p class="muted" style="font-size:.82rem">Correcta: ${esc(q.o[q.a])}</p></div>`}).join('')||'<p class="muted">Ninguna.</p>'}</section>
+      <section class="calc"><h3>Últimas respuestas</h3>${r.slice(0,30).map(x=>{const q=QBYID.get(x.qid);return `<div class="lr"><span class="${x.ok?'okd':'nod'}"></span><span>${esc(q?q.q:(x.kind==='case'?'Caso '+x.qid:x.kind==='swipe'?'Desliza: '+((S[+x.qid.slice(1)]||{}).s||x.qid):x.qid))}</span><small class="muted">${ago(x.created_at)}</small></div>`}).join('')||'<p class="muted">Sin respuestas.</p>'}</section>`;
+    }
+  }).catch(e=>{if(view!=='admin')return;document.getElementById('adm').innerHTML=`<p class="foot">No se pudo cargar: ${esc(e.message)}</p><button class="btn ghost" id="admRe">Reintentar</button>`;document.getElementById('admRe').onclick=()=>{admData=null;renderAdmin()}});
+}
+document.addEventListener('click',e=>{if(e.target.closest('.uchip'))go('me')});
+
 function render(){
+  if(!sess&&view!=='auth')view='auth';
+  document.querySelector('.tabbar').hidden=view==='auth';
+  if(view==='auth')return renderAuth();
   renderTabs();
   if(view==='home')renderHome();
   else if(view==='quiz'){if(!qz||qz.i>=qz.list.length)startQuiz(false);else renderQuiz()}
@@ -2442,7 +2579,10 @@ function render(){
   else if(view==='pen')renderPen();
   else if(view==='abs')renderAbs();
   else if(view==='stats')renderStats();
+  else if(view==='me')renderMe();
+  else if(view==='admin')renderAdmin();
 }
+if(sess){sb('profiles?id=eq.'+sess.uid+'&select=id,username,tipo,is_admin').then(r=>{if(r&&r[0]){setMe(r[0]);if(view==='home'||view==='me')render()}}).catch(()=>{});queueSync(2000)}
 render();
 </script>
 
